@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "MemoFlow",
+    "slug": "memoflow",
+    "scheme": "memoflow",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-notifications",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "backgroundColor": "#f6f7fb" }]
+    ],
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": ["ios", "android"],
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "cc.flex.memoflow"
+    },
+    "android": {
+      "package": "cc.flex.memoflow",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
