@@ -12,6 +12,8 @@ import NetInfo from "@react-native-community/netinfo";
 import { reminderEnabled, replaceReminders, setReminderEnabled } from "../reminders";
 import { db, tables, type Table, type Row } from "../data";
 import { tasksForToday, mergeSavedRow } from "../task-logic";
+import { useLocalSearchParams } from "expo-router";
+import { parseProductAction } from "../../../lib/product-actions";
 import { localDateKey, occursOnDate, getPreviousOccurrences, type RecurringPlan } from "../../../lib/recurring-plans";
 import { parseLeetCodePlan, resolvePlanDates } from "../../../lib/leetcode-plan-parser";
 
@@ -19,7 +21,7 @@ type Data = Partial<Record<Table, Row[]>>;
 type Editor = { table: Table; row: Row; fields: string[] };
 const forms: Partial<Record<Table, string[]>> = {
   tasks: ["title", "description", "start_date", "end_date", "task_type", "category", "time"],
-  projects: ["title", "description", "start_date", "end_date", "category"],
+  projects: ["title", "description", "start_date", "end_date", "category", "progress"],
   memos: ["title", "content"],
   leetcode_problems: ["problem_number", "title", "difficulty", "topic", "planned_date"],
   recurring_plans: ["title", "description", "category", "start_date", "recurrence_type", "interval_value", "weekdays", "day_of_month", "end_date"],
@@ -32,7 +34,8 @@ const labels = {
 };
 const sections: Partial<Record<number, Table>> = { 3: "projects", 5: "tasks", 6: "memos", 7: "recurring_plans", 8: "leetcode_problems", 11: "user_preferences" };
 
-export default function MemoFlow() {
+export default function FlexFlow() {
+  const { open: shortcut } = useLocalSearchParams<{ open?: string }>();
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [email, setEmail] = useState("");
@@ -42,6 +45,7 @@ export default function MemoFlow() {
   const [page, setPage] = useState(0);
   const [data, setData] = useState<Data>({});
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [usedShortcut, setUsedShortcut] = useState<string>();
   const [project, setProject] = useState("");
   const [clip, setClip] = useState<string | null>(null);
   const clipVersion = useRef<Row | null | undefined>(undefined);
@@ -172,7 +176,7 @@ export default function MemoFlow() {
     if (operation.current) return;
     operation.current = true;
     setBusy(true);
-    void action().catch(() => Alert.alert("MemoFlow", language === "zh" ? "操作失败，请检查连接和输入后重试。" : language === "es" ? "No se pudo completar. Revisa la conexión y los datos." : "Could not complete the action. Check your connection and input."))
+    void action().catch(() => Alert.alert("FlexFlow", language === "zh" ? "操作失败，请检查连接和输入后重试。" : language === "es" ? "No se pudo completar. Revisa la conexión y los datos." : "Could not complete the action. Check your connection and input."))
       .finally(() => { operation.current = false; setBusy(false); });
   }
 
@@ -233,8 +237,23 @@ export default function MemoFlow() {
   function open(table: Table, row?: Row, extra: Row = {}) {
     const fields = forms[table] ?? ["content"];
     const defaults: Row = { start_date: date, end_date: date, planned_date: date, task_type: "multi_day",
-      category: "study", recurrence_type: "interval_days", interval_value: 2, difficulty: "easy", language, theme };
-    setEditor({ table, fields, row: { ...Object.fromEntries(fields.map(field => [field, row ? row[field] ?? "" : defaults[field] ?? ""])), ...extra, id: row?.id ?? null } });
+      category: "study", recurrence_type: "interval_days", interval_value: 2, difficulty: "easy", progress: 0, language, theme };
+    const assignment: Row = table === "tasks" ? { project_id: row?.project_id ?? null } : {};
+    setEditor({ table, fields, row: { ...Object.fromEntries(fields.map(field => [field, row ? row[field] ?? "" : defaults[field] ?? ""])), ...assignment, ...extra, id: row?.id ?? null } });
+  }
+  const action = parseProductAction(shortcut);
+  if (user && action && action !== usedShortcut) {
+    setUsedShortcut(action);
+    setEditor(null);
+    setProject("");
+    if (action === "today") setPage(0);
+    if (action === "leetcode") setPage(8);
+    if (action === "recurring") setPage(7);
+    if (action === "clipboard") setPage(9);
+    if (action === "new-task" || action === "new-memo") {
+      setPage(action === "new-task" ? 5 : 6);
+      open(action === "new-task" ? "tasks" : "memos");
+    }
   }
   const tasks = (data.tasks ?? []).filter(row => !row.deleted_at);
   const projects = (data.projects ?? []).filter(row => !row.deleted_at);
@@ -313,7 +332,7 @@ export default function MemoFlow() {
     const { error, data: auth } = register ? await db.auth.signUp(credentials) : await db.auth.signInWithPassword(credentials);
     if (error) throw error;
     setPassword("");
-    if (register && !auth.session) Alert.alert("MemoFlow", language === "zh" ? "请查收确认邮件，然后登录。" : "Confirm your email, then sign in.");
+    if (register && !auth.session) Alert.alert("FlexFlow", language === "zh" ? "请查收确认邮件，然后登录。" : "Confirm your email, then sign in.");
   });
   const currentProject = projects.find(row => row.id === project);
   const calendarDate = selectedDate || date;
@@ -323,7 +342,7 @@ export default function MemoFlow() {
     setSelectedDate(localDateKey(new Date(month.getFullYear(), month.getMonth() + offset, 1, 12)));
   }
   function navigate(next: number) { setPage(next); setEditor(null); setProject(""); setImage(""); setImportText(null); setPreview(null); }
-  const heading = !session ? "MemoFlow" : String(currentProject?.title ?? t[page]);
+  const heading = !session ? "FlexFlow" : String(currentProject?.title ?? t[page]);
   return <SafeAreaView style={{ flex: 1, backgroundColor: background }}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, gap: 12 }}>
@@ -336,12 +355,25 @@ export default function MemoFlow() {
           {button(language === "zh" ? "登录" : language === "es" ? "Entrar" : "Sign in", () => account(false))}
           {button(language === "zh" ? "注册" : language === "es" ? "Registrarse" : "Register", () => account(true))}
         </> : editor ? <>
+          {editor.table === "tasks" && <View style={card}>
+            {txt(tr("所属项目", "Project assignment", "Proyecto asignado"))}
+            {button((!editor.row.project_id ? "✓ " : "") + tr("无项目", "No project", "Sin proyecto"), () =>
+              setEditor({ ...editor, row: { ...editor.row, project_id: null } }))}
+            {projects.map(row => <View key={String(row.id)}>{button((editor.row.project_id === row.id ? "✓ " : "") + row.title, () =>
+              setEditor({ ...editor, row: { ...editor.row, project_id: row.id } }))}</View>)}
+          </View>}
           {editor.fields.map(field => <View key={field}>{txt(field, 13)}{input(String(editor.row[field] ?? ""), value =>
             setEditor({ ...editor, row: { ...editor.row, [field]: value } }), field, field === "content" || field === "description")}</View>)}
           {button(saveLabel, () => run(async () => {
             const { id, ...row } = editor.row;
             for (const key of ["problem_number", "interval_value", "day_of_month"]) {
               if (key in row) row[key] = row[key] === "" ? null : Number(row[key]);
+            }
+            if ("progress" in row) {
+              const progress = Number(row.progress);
+              if (!Number.isInteger(progress) || progress < 0 || progress > 100) throw new Error();
+              row.progress = progress;
+              row.completed = progress === 100;
             }
             if ("weekdays" in row) row.weekdays = String(row.weekdays).split(",").filter(Boolean).map(Number);
             if (row.task_type === "long_term" || row.end_date === "") row.end_date = null;
@@ -393,6 +425,7 @@ export default function MemoFlow() {
           {page === 4 && t.slice(5).map((label, index) => <View key={label}>{button(label, () => navigate(index + 5))}</View>)}
           {page === 5 && [...tasks].sort((a, b) => Number(a.completed) - Number(b.completed)).map(row => taskRow(row))}
           {page === 6 && (data.memos ?? []).map(row => <View key={String(row.id)} style={card}>{txt(row.title, 20)}{txt(row.content)}{button(editLabel, () => open("memos", row))}
+            {button(tr("复制", "Copy", "Copiar"), () => run(async () => { await Clipboard.setStringAsync(String(row.content ?? "")); }))}
             {button(language === "zh" ? "删除" : language === "es" ? "Eliminar" : "Delete", () => {
               Alert.alert(String(row.title), language === "zh" ? "永久删除？" : language === "es" ? "¿Eliminar definitivamente?" : "Delete permanently?", [
                 { text: language === "zh" ? "取消" : language === "es" ? "Cancelar" : "Cancel", style: "cancel" },
@@ -474,12 +507,19 @@ export default function MemoFlow() {
               </View>))}
             {(["tasks", "projects"] as const).some(table => data[table]?.some(row => row.deleted_at)) &&
               button(tr("清空回收站", "Empty trash", "Vaciar papelera"), () => confirmDelete(tr("清空回收站", "Empty trash", "Vaciar papelera"), async () => {
+                let succeeded = 0;
+                let failed = 0;
                 for (const table of ["tasks", "projects"] as const) {
-                  for (const row of data[table] ?? []) if (row.deleted_at) await purge(table, String(row.id));
+                  for (const row of data[table] ?? []) {
+                    if (!row.deleted_at) continue;
+                    try { await purge(table, String(row.id)); succeeded++; } catch { failed++; }
+                  }
                 }
+                Alert.alert("FlexFlow", tr(`成功 ${succeeded}，失败 ${failed}`, `Deleted ${succeeded}, failed ${failed}`, `Eliminados ${succeeded}, fallidos ${failed}`));
               }), true)}
           </>}
           {page === 11 && <>
+            <View style={card}>{txt("FlexFlow", 20)}{txt("Built by Flex")}{txt("Part of the Flex ecosystem.")}</View>
             {input(custom.background, value => setCustom(old => ({ ...old, background: value })), tr("背景 #RRGGBB", "Background #RRGGBB", "Fondo #RRGGBB"))}
             {input(custom.accent, value => setCustom(old => ({ ...old, accent: value })), tr("按钮 #RRGGBB", "Buttons #RRGGBB", "Botones #RRGGBB"))}
             {button(tr("保存本机配色", "Save device colors", "Guardar colores del dispositivo"), () => run(async () => {

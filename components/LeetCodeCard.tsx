@@ -64,7 +64,7 @@ const COPY = {
     importMoreDescription: "从文本或文件继续添加计划",
     emptyTitle: "还没有刷题计划",
     emptyDescription:
-      "导入你的刷题计划，MemoFlow 会自动识别每天需要完成的 LeetCode 题目。",
+      "导入你的刷题计划，FlexFlow 会自动识别每天需要完成的 LeetCode 题目。",
     manualAdd: "手动添加一道题",
     viewPlan: "查看计划",
     pasteText: "粘贴文本",
@@ -99,7 +99,7 @@ const COPY = {
     importMoreDescription: "Continue adding from text or a file",
     emptyTitle: "No study plan yet",
     emptyDescription:
-      "Import a plan and MemoFlow will identify the LeetCode problems to complete each day.",
+      "Import a plan and FlexFlow will identify the LeetCode problems to complete each day.",
     manualAdd: "Manually add a problem",
     viewPlan: "View Plan",
     pasteText: "Paste Text",
@@ -135,7 +135,7 @@ const COPY = {
     importMoreDescription: "Añade más desde texto o archivo",
     emptyTitle: "Aún no hay plan de estudio",
     emptyDescription:
-      "Importa un plan y MemoFlow identificará los problemas de LeetCode para cada día.",
+      "Importa un plan y FlexFlow identificará los problemas de LeetCode para cada día.",
     manualAdd: "Añadir un problema manualmente",
     viewPlan: "Ver plan",
     pasteText: "Pegar texto",

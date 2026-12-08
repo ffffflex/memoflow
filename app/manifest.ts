@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MemoFlow",
-    short_name: "MemoFlow",
+    name: "FlexFlow",
+    short_name: "FlexFlow",
     description: "A simple cross-platform planner for tasks, projects and daily life.",
     start_url: "/",
     display: "standalone",

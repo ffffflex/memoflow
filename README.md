@@ -1,4 +1,8 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FlexFlow
+
+Personal Productivity & Life Management. Find your flow.
+
+The repository contains the Next.js web/PWA and an Expo native app in [apps/mobile](apps/mobile/README.md). See the [FlexHub contract and migration notes](docs/flexflow-integration.md).
 
 ## Getting Started
 

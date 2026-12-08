@@ -1,0 +1,25 @@
+{
+  "id": "flexflow",
+  "name": "FlexFlow",
+  "description": {
+    "zh": "个人效率与生活管理。找到属于自己的节奏。",
+    "en": "Personal Productivity & Life Management. Find your flow.",
+    "es": "Productividad personal y gestión de la vida. Encuentra tu ritmo."
+  },
+  "logo": "/flexflow.svg",
+  "website": "https://memoflow-wine.vercel.app/",
+  "repository": "https://github.com/ffffflex/memoflow",
+  "version": "1.1.0",
+  "status": "development",
+  "platforms": ["web", "pwa", "ios", "android"],
+  "downloads": { "ios": null, "android": null },
+  "changelog": [{ "version": "1.1.0", "summary": "FlexFlow branding and authenticated shortcuts" }],
+  "actions": {
+    "today": { "web": "/?open=today", "native": "memoflow:///?open=today" },
+    "leetcode": { "web": "/?open=leetcode", "native": null },
+    "new-task": { "web": "/?open=new-task", "native": "memoflow:///?open=new-task" },
+    "new-memo": { "web": null, "native": "memoflow:///?open=new-memo" },
+    "recurring": { "web": "/?open=recurring", "native": "memoflow:///?open=recurring" },
+    "clipboard": { "web": "/?open=clipboard", "native": "memoflow:///?open=clipboard" }
+  }
+}

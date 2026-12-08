@@ -8,7 +8,7 @@ export function reminderEnabled(user: string) {
 export async function setReminderEnabled(user: string, enabled: boolean) {
   if (enabled) {
     await Notifications.setNotificationChannelAsync("agenda", {
-      name: "MemoFlow",
+      name: "FlexFlow",
       importance: Notifications.AndroidImportance.DEFAULT,
     });
     const permissions = await Notifications.requestPermissionsAsync();
@@ -30,7 +30,7 @@ async function updateSchedule(days: { date: Date; count: number }[]) {
   for (const day of days) {
     if (!day.count || day.date.getTime() <= Date.now()) continue;
     await Notifications.scheduleNotificationAsync({
-      content: { title: "MemoFlow", body: String(day.count) + " · MemoFlow" },
+      content: { title: "FlexFlow", body: String(day.count) + " · FlexFlow" },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: day.date, channelId: "agenda" },
     });
   }

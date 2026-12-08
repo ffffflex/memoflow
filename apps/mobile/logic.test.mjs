@@ -1,5 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { parseProductAction, productActions } from "../../lib/product-actions.ts";
+
+test("product shortcuts are allowlisted and preserve the existing native scheme", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../../public/product-manifest.json", import.meta.url)));
+  const app = JSON.parse(readFileSync(new URL("./app.json", import.meta.url))).expo;
+  assert.equal(manifest.version, app.version);
+  assert.equal(app.ios.bundleIdentifier, "cc.flex.memoflow");
+  assert.equal(app.android.package, app.ios.bundleIdentifier);
+  assert.deepEqual(Object.keys(manifest.actions).sort(), [...productActions].sort());
+  for (const [id, links] of Object.entries(manifest.actions)) {
+    for (const link of Object.values(links)) {
+      if (!link) continue;
+      const url = new URL(link, manifest.website);
+      assert.equal(parseProductAction(url.searchParams.get("open")), id);
+      assert.ok(url.protocol === "https:" || url.protocol === app.scheme + ":");
+    }
+  }
+  for (const value of [null, ["today"], "/settings", "https://example.com", "Today"]) {
+    assert.equal(parseProductAction(value), null);
+  }
+});
 import { localDateKey, occursOnDate, getPreviousOccurrences } from "../../lib/recurring-plans.ts";
 import { parseLeetCodePlan, resolvePlanDates } from "../../lib/leetcode-plan-parser.ts";
 import { tasksForToday, mergeSavedRow } from "./task-logic.ts";

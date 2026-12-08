@@ -1,4 +1,4 @@
-# MemoFlow mobile
+# FlexFlow mobile
 
 Expo SDK 58, React Native, Expo Router and the existing Supabase account and tables. Run commands from `apps/mobile` with Node 24 and npm. The root remains the Next.js project.
 

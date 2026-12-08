@@ -1,8 +1,9 @@
-const CACHE_NAME = "memoflow-v2";
+const CACHE_NAME = "memoflow-v3";
 
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
+  "/flexflow.svg",
   "/icon-192.png",
   "/icon-512.png",
   "/icon-512-maskable.png",
@@ -25,7 +26,7 @@ self.addEventListener("activate", (event) => {
       caches.keys().then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter((key) => /^memoflow-v\d+$/.test(key) && key !== CACHE_NAME)
             .map((key) => caches.delete(key))
         )
       ),
@@ -65,6 +66,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Only cache public build assets and the application shell.
+  if (!APP_SHELL.includes(url.pathname) && !url.pathname.startsWith("/_next/static/")) return;
+
   // 普通静态资源
   event.respondWith(
     caches.match(request).then(async (cached) => {
@@ -80,7 +84,7 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((cache) => {
           cache.put(request, copy).catch((error) => {
             console.warn(
-              "MemoFlow cache put skipped:",
+              "FlexFlow cache put skipped:",
               error
             );
           });

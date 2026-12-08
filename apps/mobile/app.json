@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "MemoFlow",
+    "name": "FlexFlow",
     "slug": "memoflow",
     "scheme": "memoflow",
     "plugins": [
@@ -9,7 +9,7 @@
       "expo-notifications",
       ["expo-splash-screen", { "image": "./assets/splash-icon.png", "backgroundColor": "#132b35", "imageWidth": 180 }]
     ],
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "platforms": ["ios", "android"],
     "icon": "./assets/icon.png",

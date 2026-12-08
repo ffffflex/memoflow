@@ -101,15 +101,15 @@ export default function AuthPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-slate-900 text-xl font-bold text-white shadow-lg">
-            M
+            <img src="/flexflow.svg" alt="" width={56} height={56} />
           </div>
 
           <h1 className="mt-5 text-3xl font-bold tracking-tight">
-            MemoFlow
+            FlexFlow
           </h1>
 
           <p className="mt-2 text-sm text-slate-400">
-            Plan your days.
+            找到属于自己的节奏。
           </p>
         </div>
 
@@ -124,7 +124,7 @@ export default function AuthPage() {
             <p className="mt-2 text-sm leading-6 text-slate-400">
               {mode === "login"
                 ? "登录后同步你的任务、项目和设置。"
-                : "创建 MemoFlow 账户，在不同设备间同步数据。"}
+                : "创建 FlexFlow 账户，在不同设备间同步数据。"}
             </p>
           </div>
 
