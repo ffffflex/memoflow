@@ -2,6 +2,9 @@
   "name": "mobile",
   "version": "1.0.0",
   "main": "expo-router/entry",
+  "overrides": {
+    "@expo/fingerprint": { "minimatch": "11.0.11" }
+  },
   "dependencies": {
     "@react-native-community/netinfo": "12.0.1",
     "@supabase/supabase-js": "^2.120.0",

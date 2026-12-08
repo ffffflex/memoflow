@@ -46,4 +46,15 @@ From this directory sign in with `npx eas-cli@latest login`, then link the owner
 
 ## Verification
 
+### Phone acceptance
+
+1. On Android and iPhone, open the app, check the safe areas and keyboard on a small display, then verify all three languages and system, dark and custom colors.
+2. With a disposable test account, register, confirm email, sign in, relaunch, suspend, and resume. Check session restoration and refresh after a token expires.
+3. Create three tasks, complete one, verify 1/3 and stable positions, then check All Tasks and project subtasks. Include an unfinished long-term task and a multi-day task.
+4. Simulate a date change while active and while suspended. Verify today's tasks, study plans, calendar and recurring plans update on resume.
+5. Delay an interval plan twice on its due dates and confirm prior completions and upcoming reminders. Import a dated and undated study plan, including a duplicate and an invalid date.
+6. In staging, use two devices on account A to verify Realtime, offline/reconnect and an old clipboard draft racing against a clear. Verify that the stale draft reports a conflict.
+7. With a separate account B, check isolation on task, memo, attachment and clipboard queries, signed attachment URLs and deletion RPCs. Upload, preview and remove disposable attachments. Permanently delete disposable trashed tasks and projects.
+8. Verify release icon, splash screen and notification delivery on native builds. Confirm that disabling reminders cancels future notifications.
+
 `npm run typecheck`, `npx expo-doctor` and `npx expo export --platform all`. Run the website build from the repository root. For real-device smoke tests, use disposable accounts to verify email confirmation, restart/session restoration, task counts and order, date rollover, recurring adjustments, file handling, clipboard clear, notifications and two-device RLS isolation.

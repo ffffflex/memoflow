@@ -7,7 +7,7 @@
       "expo-router",
       "expo-secure-store",
       "expo-notifications",
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "backgroundColor": "#f6f7fb" }]
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "backgroundColor": "#132b35", "imageWidth": 180 }]
     ],
     "version": "1.0.0",
     "orientation": "portrait",
@@ -21,15 +21,11 @@
     "android": {
       "package": "cc.flex.memoflow",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#132b35",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
     }
   }
 }

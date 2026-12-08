@@ -1,14 +1,17 @@
+/* eslint-disable react-hooks/refs, react-hooks/purity -- Render helpers construct native controls. Their callbacks access refs and clocks only after a user event. */
 import { useEffect, useRef, useState } from "react";
 import { Alert, AppState, Image, Linking, ScrollView, Text, TextInput, Pressable, View, useColorScheme, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Session } from "@supabase/supabase-js";
 import * as Clipboard from "expo-clipboard";
+import * as SecureStore from "expo-secure-store";
 import * as Haptics from "expo-haptics";
 import * as Picker from "expo-document-picker";
 import { File } from "expo-file-system";
 import NetInfo from "@react-native-community/netinfo";
 import { reminderEnabled, replaceReminders, setReminderEnabled } from "../reminders";
 import { db, tables, type Table, type Row } from "../data";
+import { tasksForToday, mergeSavedRow } from "../task-logic";
 import { localDateKey, occursOnDate, getPreviousOccurrences, type RecurringPlan } from "../../../lib/recurring-plans";
 import { parseLeetCodePlan, resolvePlanDates } from "../../../lib/leetcode-plan-parser";
 
@@ -41,12 +44,28 @@ export default function MemoFlow() {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [project, setProject] = useState("");
   const [clip, setClip] = useState<string | null>(null);
+  const clipVersion = useRef<Row | null | undefined>(undefined);
   const [importText, setImportText] = useState<string | null>(null);
+  const [importDate, setImportDate] = useState("");
+  const [dailyLimit, setDailyLimit] = useState("3");
+  const [preview, setPreview] = useState<Row[] | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [custom, setCustom] = useState({ background: "", accent: "" });
   const [image, setImage] = useState("");
   const [busy, setBusy] = useState(false);
   const operation = useRef(false);
+  const invalidateRead = useRef<() => void>(() => undefined);
   const user = session?.user.id;
   const scheme = useColorScheme();
+  useEffect(() => {
+    if (!user) return;
+    let live = true;
+    void SecureStore.getItemAsync("colors." + user).then(raw => {
+      if (live && raw) setCustom(JSON.parse(raw));
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, [user]);
   const [reminders, setReminders] = useState(false);
   const [reminderError, setReminderError] = useState(false);
 
@@ -93,11 +112,13 @@ export default function MemoFlow() {
     const client = db;
     let live = true;
     let revision = 0;
+    invalidateRead.current = () => { revision++; };
     async function refresh() {
       const version = ++revision;
       const results = await Promise.all(tables.map(table => client.from(table).select("*").eq("user_id", user)
         .order(table === "user_preferences" || table === "clipboards" ? "user_id" : "created_at", { ascending: false })));
       if (!live || version !== revision) return;
+      setLoadError(results.some(result => !!result.error));
       setData(previous => {
         const next = { ...previous };
         results.forEach(({ data: rows, error }, i) => {
@@ -113,7 +134,10 @@ export default function MemoFlow() {
     channel.subscribe(status => { if (status === "SUBSCRIBED") void refresh(); });
     void refresh();
     const listener = AppState.addEventListener("change", state => { if (state === "active") void refresh(); });
-    const network = NetInfo.addEventListener(state => { if (state.isConnected) void refresh(); });
+    const network = NetInfo.addEventListener(state => {
+      setOffline(state.isConnected === false || state.isInternetReachable === false);
+      if (state.isConnected) void refresh();
+    });
     // Also recover writes on tables that are outside the Realtime publication.
     const poll = setInterval(() => { if (AppState.currentState === "active") void refresh(); }, 30000);
     return () => { live = false; listener.remove(); network(); clearInterval(poll); void client.removeChannel(channel); };
@@ -124,10 +148,11 @@ export default function MemoFlow() {
   const t = labels[language];
   const theme = String(prefs?.theme ?? "system");
   const dark = theme === "dark" || (theme === "system" && scheme === "dark");
-  const accent = dark ? "#c4b5fd" : ({ warm: "#9a4705", blue: "#1d4ed8", purple: "#6d28d9" }[theme] ?? "#334155");
+  const hex = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
+  const accent = hex(custom.accent) ? custom.accent : dark ? "#c4b5fd" : ({ warm: "#9a4705", blue: "#1d4ed8", purple: "#6d28d9" }[theme] ?? "#334155");
   const foreground = dark ? "#f8fafc" : "#0f172a";
   const surface = dark ? "#1e293b" : "#ffffff";
-  const background = dark ? "#0f172a" : ({ white: "#fff", warm: "#f8f2e8", blue: "#edf4ff", purple: "#f3efff" }[theme] ?? "#f6f7fb");
+  const background = hex(custom.background) ? custom.background : dark ? "#0f172a" : ({ white: "#fff", warm: "#f8f2e8", blue: "#edf4ff", purple: "#f3efff" }[theme] ?? "#f6f7fb");
   const card = { backgroundColor: surface, borderRadius: 20, padding: 16, gap: 8 } as const;
   const txt = (value: unknown, size = 16) => <Text style={{ color: foreground, fontSize: size }}>{String(value ?? "")}</Text>;
   const button = (label: string, action: () => void, danger = false) => (
@@ -161,13 +186,48 @@ export default function MemoFlow() {
         : relation.insert({ ...row, user_id: user });
     const { data: saved, error } = await request.select().single();
     if (error) throw error;
+    invalidateRead.current();
     setData(previous => {
       const rows = previous[table] ?? [];
       const result = saved as Row;
       const same = (item: Row) => result.id ? item.id === result.id : item.user_id === user;
-      return { ...previous, [table]: remove ? rows.filter(item => !same(item))
-        : rows.some(same) ? rows.map(item => same(item) ? result : item) : [result, ...rows] };
+      return { ...previous, [table]: remove ? rows.filter(item => !same(item)) : mergeSavedRow(rows, result, same) };
     });
+  }
+
+  function editClipboard(content: string) {
+    if (clipVersion.current === undefined) clipVersion.current = data.clipboards?.[0] ?? null;
+    setClip(content);
+  }
+
+  async function saveClipboard(content: string, clear = false) {
+    if (!db || !user) return;
+    const previous = clear || clipVersion.current === undefined ? data.clipboards?.[0] : clipVersion.current;
+    if (!previous) {
+      const { data: saved, error } = await db.from("clipboards").insert({
+        user_id: user, content, updated_at: new Date().toISOString(),
+      }).select().single();
+      if (error) throw error;
+      invalidateRead.current();
+      setData(old => ({ ...old, clipboards: [saved as Row] }));
+      return;
+    }
+    const { data: saved, error } = await db.from("clipboards").update({
+      content, updated_at: new Date(Math.max(Date.now(), Date.parse(String(previous.updated_at)) + 1)).toISOString(),
+    }).eq("user_id", user).eq("updated_at", previous.updated_at).select().maybeSingle();
+    if (error || !saved) throw error ?? new Error("Clipboard changed");
+    invalidateRead.current();
+    setData(old => ({ ...old, clipboards: [saved as Row] }));
+  }
+
+  async function purge(table: "tasks" | "projects", id: string) {
+    if (!db || !(data[table] ?? []).some(row => row.id === id && row.deleted_at)) throw new Error();
+    const { data: removed, error } = table === "tasks"
+      ? await db.rpc("delete_own_task", { p_task_id: id })
+      : await db.rpc("delete_own_project", { p_project_id: id });
+    if (error || !removed) throw error ?? new Error();
+    invalidateRead.current();
+    setData(old => ({ ...old, [table]: (old[table] ?? []).filter(row => row.id !== id) }));
   }
 
   function open(table: Table, row?: Row, extra: Row = {}) {
@@ -178,9 +238,7 @@ export default function MemoFlow() {
   }
   const tasks = (data.tasks ?? []).filter(row => !row.deleted_at);
   const projects = (data.projects ?? []).filter(row => !row.deleted_at);
-  const todayTasks = tasks.filter(row => row.completed
-    ? row.completed_at === date && (row.task_type === "long_term" || (String(row.start_date) <= date && date <= String(row.end_date)))
-    : String(row.start_date) <= date && (row.task_type === "long_term" || date <= String(row.end_date)));
+  const todayTasks = tasksForToday(tasks, date);
   const problems = data.leetcode_problems ?? [];
   const plans = data.recurring_plans ?? [];
   const completions = data.recurring_plan_completions ?? [];
@@ -211,6 +269,14 @@ export default function MemoFlow() {
       .map(day => ({ date: new Date(day.time), count: day.count }))).catch(() => setReminderError(true));
   }, [reminders, reminderSchedule, user]);
   const editLabel = language === "zh" ? "编辑" : language === "es" ? "Editar" : "Edit";
+  const tr = (zh: string, en: string, es: string) => ({ zh, en, es })[language];
+  const deleteLabel = tr("永久删除", "Delete permanently", "Eliminar definitivamente");
+  function confirmDelete(label: string, action: () => Promise<void>) {
+    Alert.alert(label, tr("此操作无法撤销。", "This action cannot be undone.", "Esta acción no se puede deshacer."), [
+      { text: tr("取消", "Cancel", "Cancelar"), style: "cancel" },
+      { text: label, style: "destructive", onPress: () => run(action) },
+    ]);
+  }
   const saveLabel = language === "zh" ? "保存" : language === "es" ? "Guardar" : "Save";
   const taskRow = (row: Row, table: "tasks" | "leetcode_problems" = "tasks") => (
     <View key={String(row.id)} style={card}>
@@ -219,6 +285,7 @@ export default function MemoFlow() {
       }, String(row.id))))}
       {txt(row.description ?? row.planned_date)}
       {button(editLabel, () => open(table, row))}
+      {table === "leetcode_problems" && button(deleteLabel, () => confirmDelete(deleteLabel, () => write(table, {}, String(row.id), true)), true)}
       {table === "tasks" && button(t[10], () => run(() => write(table, { deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() }, String(row.id))), true)}
     </View>
   );
@@ -255,13 +322,15 @@ export default function MemoFlow() {
   function moveMonth(offset: number) {
     setSelectedDate(localDateKey(new Date(month.getFullYear(), month.getMonth() + offset, 1, 12)));
   }
-  function navigate(next: number) { setPage(next); setEditor(null); setProject(""); setImage(""); setImportText(null); }
+  function navigate(next: number) { setPage(next); setEditor(null); setProject(""); setImage(""); setImportText(null); setPreview(null); }
   const heading = !session ? "MemoFlow" : String(currentProject?.title ?? t[page]);
   return <SafeAreaView style={{ flex: 1, backgroundColor: background }}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, gap: 12 }}>
         {txt(heading, 30)}
         {busy && txt("…")}
+        {offline && txt(tr("离线 · 显示已加载的数据", "Offline · showing loaded data", "Sin conexión · mostrando datos cargados"))}
+        {loadError && txt(tr("部分数据同步失败", "Some data could not sync", "No se pudieron sincronizar algunos datos"))}
         {!db ? txt("Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.") : !ready ? txt("…") : !session ? <>
           {input(email, setEmail, "Email")}{input(password, setPassword, "Password", false, true)}
           {button(language === "zh" ? "登录" : language === "es" ? "Entrar" : "Sign in", () => account(false))}
@@ -334,46 +403,89 @@ export default function MemoFlow() {
           {page === 7 && plans.map(row => planRow(row, true))}
           {page === 8 && <>
             {txt(problems.filter(row => row.completed).length + "/" + problems.length)}
-            {button("Import plan", () => setImportText(""))}
-            {button("CSV / TXT", () => run(async () => {
+            {button(tr("导入计划", "Import plan", "Importar plan"), () => { setImportText(""); setPreview(null); })}
+            {button(tr("选择文本文件", "Choose text file", "Elegir archivo de texto"), () => run(async () => {
               const picked = await Picker.getDocumentAsync({ copyToCacheDirectory: true });
               if (!picked.canceled) {
                 const file = new File(picked.assets[0].uri);
-                try { setImportText(await file.text()); } finally { file.delete(); }
+                try { setImportText(await file.text()); setPreview(null); } finally { file.delete(); }
               }
             }))}
             {importText !== null && <>
-              {input(importText, setImportText, "2026-12-06\n1. Two Sum", true)}
-              {button(saveLabel, () => run(async () => {
+              {input(importText, value => { setImportText(value); setPreview(null); }, "1. Two Sum", true)}
+              {txt(tr("开始日期", "Start date", "Fecha de inicio"))}
+              {input(importDate || date, value => { setImportDate(value); setPreview(null); }, "YYYY-MM-DD")}
+              {txt(tr("每日题数", "Problems per day", "Problemas por día"))}
+              {input(dailyLimit, value => { setDailyLimit(value); setPreview(null); }, "3")}
+              {button(tr("预览", "Preview", "Vista previa"), () => {
                 const plan = parseLeetCodePlan(importText);
-                const rows = resolvePlanDates(plan.problems, date, 3).map(problem => ({
+                const start = importDate || date;
+                const limit = Number(dailyLimit);
+                const parsedDate = new Date(start + "T12:00:00");
+                if (!plan.problems.length || !/^\d{4}-\d{2}-\d{2}$/.test(start) || localDateKey(parsedDate) !== start || !Number.isInteger(limit) || limit < 1 || limit > 100) {
+                  Alert.alert(tr("未识别到题目，或日期、每日题数无效", "No problems recognized, or invalid date or daily limit", "Sin problemas reconocidos, o fecha o límite inválido"));
+                  return;
+                }
+                const seen = new Set(problems.map(row => row.problem_number + ":" + row.planned_date));
+                const resolved = resolvePlanDates(plan.problems, start, limit);
+                const rows = resolved.filter(problem => {
+                  const key = problem.problemNumber + ":" + problem.plannedDate;
+                  if (seen.has(key)) return false;
+                  seen.add(key);
+                  return true;
+                }).map(problem => ({
                   user_id: user, planned_date: problem.plannedDate, problem_number: problem.problemNumber,
                   title: problem.title || "LeetCode " + problem.problemNumber,
                   difficulty: "easy", topic: problem.topic ?? "",
                 }));
-                if (!db || !rows.length) throw new Error();
-                const { data: saved, error } = await db.from("leetcode_problems").insert(rows).select();
+                setPreview(rows as Row[]);
+                if (rows.length !== resolved.length) Alert.alert(tr("已跳过重复题目", "Duplicate entries skipped", "Se omitieron los duplicados"));
+              })}
+              {preview?.map(row => <View style={card} key={row.problem_number + ":" + row.planned_date}>{txt(row.planned_date + " · " + row.title)}</View>)}
+              {!!preview?.length && button(saveLabel, () => run(async () => {
+                if (!db) throw new Error();
+                const { data: saved, error } = await db.from("leetcode_problems").insert(preview).select();
                 if (error) throw error;
+                invalidateRead.current();
                 setData(old => ({ ...old, leetcode_problems: [...saved as Row[], ...(old.leetcode_problems ?? []).filter(row => !saved.some(item => item.id === row.id))] }));
                 setImportText(null);
+                setPreview(null);
               }))}
             </>}
             {problems.map(row => taskRow(row, "leetcode_problems"))}
           </>}
           {page === 9 && <>
-            {input(clip ?? String(data.clipboards?.[0]?.content ?? ""), setClip, t[9], true)}
-            {button("↓ " + t[9], () => run(async () => setClip(await Clipboard.getStringAsync())))}
+            {input(clip ?? String(data.clipboards?.[0]?.content ?? ""), editClipboard, t[9], true)}
+            {button("↓ " + t[9], () => run(async () => editClipboard(await Clipboard.getStringAsync())))}
             {button("↑ " + t[9], () => run(async () => { await Clipboard.setStringAsync(clip ?? String(data.clipboards?.[0]?.content ?? "")); }))}
-            {button(saveLabel, () => run(async () => { await write("clipboards", { content: clip ?? String(data.clipboards?.[0]?.content ?? ""), updated_at: new Date().toISOString() }); setClip(null); }))}
+            {button(saveLabel, () => run(async () => { await saveClipboard(clip ?? String(data.clipboards?.[0]?.content ?? "")); clipVersion.current = undefined; setClip(null); }))}
+            {clip !== null && button(tr("放弃草稿", "Discard draft", "Descartar borrador"), () => { clipVersion.current = undefined; setClip(null); })}
             {button(language === "zh" ? "清空" : language === "es" ? "Vaciar" : "Clear", () => run(async () => {
-              await write("clipboards", { content: "", updated_at: new Date().toISOString() });
+              await saveClipboard("", true);
+              clipVersion.current = undefined;
               setClip(null);
             }), true)}
           </>}
-          {page === 10 && (["tasks", "projects"] as const).flatMap(table => (data[table] ?? []).filter(row => row.deleted_at).map(row =>
-            <View key={table + row.id} style={card}>{txt(row.title)}{button(language === "zh" ? "恢复" : language === "es" ? "Restaurar" : "Restore",
-              () => run(() => write(table, { deleted_at: null, updated_at: new Date().toISOString() }, String(row.id))))}</View>))}
+          {page === 10 && <>
+            {(["tasks", "projects"] as const).flatMap(table => (data[table] ?? []).filter(row => row.deleted_at).map(row =>
+              <View key={table + row.id} style={card}>{txt(row.title)}{button(tr("恢复", "Restore", "Restaurar"),
+                () => run(() => write(table, { deleted_at: null, updated_at: new Date().toISOString() }, String(row.id))))}
+                {button(deleteLabel, () => confirmDelete(deleteLabel, () => purge(table, String(row.id))), true)}
+              </View>))}
+            {(["tasks", "projects"] as const).some(table => data[table]?.some(row => row.deleted_at)) &&
+              button(tr("清空回收站", "Empty trash", "Vaciar papelera"), () => confirmDelete(tr("清空回收站", "Empty trash", "Vaciar papelera"), async () => {
+                for (const table of ["tasks", "projects"] as const) {
+                  for (const row of data[table] ?? []) if (row.deleted_at) await purge(table, String(row.id));
+                }
+              }), true)}
+          </>}
           {page === 11 && <>
+            {input(custom.background, value => setCustom(old => ({ ...old, background: value })), tr("背景 #RRGGBB", "Background #RRGGBB", "Fondo #RRGGBB"))}
+            {input(custom.accent, value => setCustom(old => ({ ...old, accent: value })), tr("按钮 #RRGGBB", "Buttons #RRGGBB", "Botones #RRGGBB"))}
+            {button(tr("保存本机配色", "Save device colors", "Guardar colores del dispositivo"), () => run(async () => {
+              if (!user || Object.values(custom).some(value => value && !hex(value))) throw new Error();
+              await SecureStore.setItemAsync("colors." + user, JSON.stringify(custom));
+            }))}
             {button((reminders ? "✓ " : "○ ") + (language === "zh" ? "本地提醒" : language === "es" ? "Recordatorios" : "Local reminders"), () => run(async () => {
               if (!user) return;
               await setReminderEnabled(user, !reminders);
@@ -389,13 +501,17 @@ export default function MemoFlow() {
               if (reminders) await replaceReminders([]);
               const { error } = await db.auth.signOut();
               if (error) throw error;
-              setData({}); setClip(null); setReminders(false); navigate(0);
+              clipVersion.current = undefined;
+              setData({}); setClip(null); setCustom({ background: "", accent: "" }); setReminders(false); navigate(0);
             }))}
           </>}
           {page === 3 && (currentProject ? <>
             {button("←", () => setProject(""))}
             {txt(currentProject.description)}
             {button(editLabel, () => open("projects", currentProject))}
+            {button(currentProject.completed ? tr("重新打开", "Reopen", "Reabrir") : tr("完成项目", "Complete project", "Completar proyecto"), () => run(() => write("projects", {
+              completed: !currentProject.completed, progress: currentProject.completed ? 0 : 100, updated_at: new Date().toISOString(),
+            }, project)))}
             {button(t[10], () => run(async () => { await write("projects", { deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() }, project); setProject(""); }), true)}
             {button("+ " + t[5], () => open("tasks", undefined, { project_id: project }))}
             {tasks.filter(row => row.project_id === project).map(row => taskRow(row))}
@@ -429,6 +545,15 @@ export default function MemoFlow() {
                 if (String(row.file_type).startsWith("image/")) setImage(link.signedUrl);
                 else await Linking.openURL(link.signedUrl);
               }))}
+              {button(deleteLabel, () => confirmDelete(deleteLabel, async () => {
+                if (!db) return;
+                if (row.item_type === "file") {
+                  const { error } = await db.storage.from("project-files").remove([String(row.file_path)]);
+                  if (error) throw error;
+                }
+                await write("project_items", {}, String(row.id), true);
+                setImage("");
+              }), true)}
             </View>)}
             {!!image && <Image source={{ uri: image }} alt="Attachment preview" resizeMode="contain" style={{ width: "100%", height: 320 }} />}
           </> : projects.map(row => <View key={String(row.id)} style={card}>{button(String(row.title), () => setProject(String(row.id)))}</View>))}
