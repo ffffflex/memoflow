@@ -1,4 +1,4 @@
-const CACHE_NAME = "memoflow-v3";
+const CACHE_NAME = "memoflow-v4";
 
 const APP_SHELL = [
   "/",

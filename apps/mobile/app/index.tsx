@@ -14,6 +14,10 @@ import { db, tables, type Table, type Row } from "../data";
 import { tasksForToday, mergeSavedRow } from "../task-logic";
 import { useLocalSearchParams } from "expo-router";
 import { parseProductAction } from "../../../lib/product-actions";
+
+// Metro resolves this static image reference into a native asset identifier.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const brandImage = require("../assets/brand-horizontal.png");
 import { localDateKey, occursOnDate, getPreviousOccurrences, type RecurringPlan } from "../../../lib/recurring-plans";
 import { parseLeetCodePlan, resolvePlanDates } from "../../../lib/leetcode-plan-parser";
 
@@ -346,6 +350,8 @@ export default function FlexFlow() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: background }}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, gap: 12 }}>
+        {(!session || page === 11) && <Image source={brandImage} alt="FlexFlow"
+          resizeMode="contain" style={{ width: 200, height: 64, backgroundColor: "#fff", borderRadius: 12 }} />}
         {txt(heading, 30)}
         {busy && txt("…")}
         {offline && txt(tr("离线 · 显示已加载的数据", "Offline · showing loaded data", "Sin conexión · mostrando datos cargados"))}

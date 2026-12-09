@@ -7,6 +7,7 @@
     "es": "Productividad personal y gestión de la vida. Encuentra tu ritmo."
   },
   "logo": "/flexflow.svg",
+  "horizontalLogo": "/flexflow-horizontal.svg",
   "website": "https://memoflow-wine.vercel.app/",
   "repository": "https://github.com/ffffflex/memoflow",
   "version": "1.1.0",

@@ -4016,7 +4016,7 @@ function SettingsPage({
         title={t.settings}
         subtitle={t.preferences}
       />
-      <div className="mb-6"><Card dark={dark}>FlexFlow · Built by Flex · Part of the Flex ecosystem.</Card></div>
+      <div className="mb-6"><Card dark={dark}><img src="/flexflow.svg" alt="FlexFlow" width={48} height={48} />FlexFlow · Built by Flex · Part of the Flex ecosystem.</Card></div>
 
       <div className="space-y-6">
         <Card dark={dark}>
