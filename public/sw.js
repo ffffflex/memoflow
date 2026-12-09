@@ -1,4 +1,4 @@
-const CACHE_NAME = "memoflow-v4";
+const CACHE_NAME = "memoflow-v5";
 
 const APP_SHELL = [
   "/",
@@ -8,13 +8,14 @@ const APP_SHELL = [
   "/icon-512.png",
   "/icon-512-maskable.png",
   "/apple-touch-icon.png",
+  "/favicon.ico",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL.map((path) => new Request(path, { cache: "reload" }))))
   );
 
   self.skipWaiting();
@@ -57,7 +58,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(async () => {
-        const cachedHome = await caches.match("/");
+        const cachedHome = await (await caches.open(CACHE_NAME)).match("/");
 
         return cachedHome || Response.error();
       })
@@ -71,7 +72,8 @@ self.addEventListener("fetch", (event) => {
 
   // 普通静态资源
   event.respondWith(
-    caches.match(request).then(async (cached) => {
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(request);
       if (cached) {
         return cached;
       }
@@ -81,13 +83,11 @@ self.addEventListener("fetch", (event) => {
       if (response && response.ok) {
         const copy = response.clone();
 
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(request, copy).catch((error) => {
+        await cache.put(request, copy).catch((error) => {
             console.warn(
               "FlexFlow cache put skipped:",
               error
             );
-          });
         });
       }
 

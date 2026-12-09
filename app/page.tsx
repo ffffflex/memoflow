@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import {
   CSSProperties,
@@ -808,13 +809,11 @@ export default function Home() {
         setTasks(
           mappedTasks
             .filter((task) => !task.deletedAt)
-            .map(({ deletedAt, ...task }) => task)
         );
 
         setTrashedTasks(
           mappedTasks
             .filter((task) => !!task.deletedAt)
-            .map(({ deletedAt, ...task }) => task)
         );
       }
 
@@ -836,13 +835,11 @@ export default function Home() {
         setProjects(
           mappedProjects
             .filter((project) => !project.deletedAt)
-            .map(({ deletedAt, ...project }) => project)
         );
 
         setTrashedProjects(
           mappedProjects
             .filter((project) => !!project.deletedAt)
-            .map(({ deletedAt, ...project }) => project)
         );
       }
 
@@ -1863,7 +1860,7 @@ export default function Home() {
           <div className="mb-10">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-900 font-bold text-white">
-                <img src="/flexflow.svg" alt="" width={40} height={40} />
+                <Image src="/flexflow.svg" alt="" width={40} height={40} unoptimized />
               </div>
 
               <div>
@@ -2023,7 +2020,6 @@ export default function Home() {
                   toggleProject
                 }
                 deleteProject={deleteProject}
-                editProject={setEditingProject}
                 openProject={openProjectDetail}
                 onCreate={openCreate}
                 dark={isDark}
@@ -2792,7 +2788,6 @@ function ProjectsPage({
   tasks,
   toggleProject,
   deleteProject,
-  editProject,
   openProject,
   onCreate,
   dark,
@@ -2807,7 +2802,6 @@ function ProjectsPage({
   deleteProject: (
     id: string
   ) => void | Promise<void>;
-  editProject: (project: Project) => void;
   openProject: (project: Project) => void;
   onCreate: () => void;
   dark: boolean;
@@ -3632,10 +3626,13 @@ function ProjectImagePreview({
       className="block w-full overflow-hidden rounded-2xl bg-slate-100"
       title={fileName}
     >
-      <img
+      <Image
         src={url}
         alt={fileName}
-        className="max-h-[520px] w-full object-contain"
+        width={1}
+        height={1}
+        unoptimized
+        className="h-auto max-h-[520px] w-full object-contain"
         loading="lazy"
       />
     </button>
@@ -4016,7 +4013,7 @@ function SettingsPage({
         title={t.settings}
         subtitle={t.preferences}
       />
-      <div className="mb-6"><Card dark={dark}><img src="/flexflow.svg" alt="FlexFlow" width={48} height={48} />FlexFlow · Built by Flex · Part of the Flex ecosystem.</Card></div>
+      <div className="mb-6"><Card dark={dark}><Image src="/flexflow.svg" alt="FlexFlow" width={48} height={48} unoptimized />FlexFlow · Built by Flex · Part of the Flex ecosystem.</Card></div>
 
       <div className="space-y-6">
         <Card dark={dark}>

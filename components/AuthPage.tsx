@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { FormEvent, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -101,7 +102,7 @@ export default function AuthPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-slate-900 text-xl font-bold text-white shadow-lg">
-            <img src="/flexflow.svg" alt="" width={56} height={56} />
+            <Image src="/flexflow.svg" alt="" width={56} height={56} unoptimized />
           </div>
 
           <h1 className="mt-5 text-3xl font-bold tracking-tight">
