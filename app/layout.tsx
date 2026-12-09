@@ -3,17 +3,18 @@ import "./globals.css";
 import PWARegister from "@/components/PWARegister";
 
 export const metadata: Metadata = {
-  title: "MemoFlow",
+  title: "FlexFlow",
   description: "A simple cross-platform planner for tasks and projects.",
-  applicationName: "MemoFlow",
+  applicationName: "FlexFlow",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "MemoFlow",
+    title: "FlexFlow",
     statusBarStyle: "default",
   },
   icons: {
     icon: [
+      { url: "/flexflow.svg", type: "image/svg+xml" },
       {
         url: "/icon-192.png",
         sizes: "192x192",

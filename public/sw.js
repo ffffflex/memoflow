@@ -1,19 +1,21 @@
-const CACHE_NAME = "memoflow-v2";
+const CACHE_NAME = "memoflow-v5";
 
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
+  "/flexflow.svg",
   "/icon-192.png",
   "/icon-512.png",
   "/icon-512-maskable.png",
   "/apple-touch-icon.png",
+  "/favicon.ico",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL.map((path) => new Request(path, { cache: "reload" }))))
   );
 
   self.skipWaiting();
@@ -25,7 +27,7 @@ self.addEventListener("activate", (event) => {
       caches.keys().then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter((key) => /^memoflow-v\d+$/.test(key) && key !== CACHE_NAME)
             .map((key) => caches.delete(key))
         )
       ),
@@ -56,7 +58,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(async () => {
-        const cachedHome = await caches.match("/");
+        const cachedHome = await (await caches.open(CACHE_NAME)).match("/");
 
         return cachedHome || Response.error();
       })
@@ -65,9 +67,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Only cache public build assets and the application shell.
+  if (!APP_SHELL.includes(url.pathname) && !url.pathname.startsWith("/_next/static/")) return;
+
   // 普通静态资源
   event.respondWith(
-    caches.match(request).then(async (cached) => {
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(request);
       if (cached) {
         return cached;
       }
@@ -77,13 +83,11 @@ self.addEventListener("fetch", (event) => {
       if (response && response.ok) {
         const copy = response.clone();
 
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(request, copy).catch((error) => {
+        await cache.put(request, copy).catch((error) => {
             console.warn(
-              "MemoFlow cache put skipped:",
+              "FlexFlow cache put skipped:",
               error
             );
-          });
         });
       }
 

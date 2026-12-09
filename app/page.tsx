@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import {
   CSSProperties,
@@ -20,6 +21,7 @@ import ActionButton from "@/components/ActionButton";
 import { occursOnDate, type NewRecurringPlan, type RecurringPlan, type RecurringPlanAdjustment, type RecurringPlanCompletion } from "@/lib/recurring-plans";
 import { supabase } from "@/lib/supabase";
 import useCurrentLocalDate from "@/hooks/useCurrentLocalDate";
+import { parseProductAction } from "@/lib/product-actions";
 
 type Language = "zh" | "en" | "es";
 
@@ -593,9 +595,7 @@ const categoryStyles: Record<
 
 export default function Home() {
   const currentDate = useCurrentLocalDate();
-  const [user, setUser] =
-    useState<User | null>(null);
-
+  const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] =
     useState(true);
 
@@ -658,6 +658,30 @@ export default function Home() {
     useState(false);
 
   const t = translations[language];
+
+  useEffect(() => {
+    function openShortcut() {
+      if (!user) return;
+      const url = new URL(window.location.href);
+      const action = parseProductAction(url.searchParams.get("open"));
+      if (!action) return;
+      if (action === "new-task") {
+        setCreateType("task");
+        setCreateOpen(true);
+      }
+      if (action === "new-memo") setPage("memos");
+      if (action === "recurring" || action === "clipboard") setPage(action);
+      if (action === "today" || action === "leetcode") {
+        setPage("today");
+        if (action === "leetcode") requestAnimationFrame(() => document.getElementById("leetcode-today")?.scrollIntoView());
+      }
+      url.searchParams.delete("open");
+      window.history.replaceState(window.history.state, "", url);
+    }
+    openShortcut();
+    window.addEventListener("popstate", openShortcut);
+    return () => window.removeEventListener("popstate", openShortcut);
+  }, [user]);
 
   useEffect(() => {
     const loadUser = async () => {
@@ -785,13 +809,11 @@ export default function Home() {
         setTasks(
           mappedTasks
             .filter((task) => !task.deletedAt)
-            .map(({ deletedAt, ...task }) => task)
         );
 
         setTrashedTasks(
           mappedTasks
             .filter((task) => !!task.deletedAt)
-            .map(({ deletedAt, ...task }) => task)
         );
       }
 
@@ -813,13 +835,11 @@ export default function Home() {
         setProjects(
           mappedProjects
             .filter((project) => !project.deletedAt)
-            .map(({ deletedAt, ...project }) => project)
         );
 
         setTrashedProjects(
           mappedProjects
             .filter((project) => !!project.deletedAt)
-            .map(({ deletedAt, ...project }) => project)
         );
       }
 
@@ -1246,7 +1266,7 @@ export default function Home() {
       .subscribe((status, err) => {
         if (status === "CHANNEL_ERROR") {
           console.warn(
-            "MemoFlow realtime unavailable. Cloud saving still works.",
+            "FlexFlow realtime unavailable. Cloud saving still works.",
             err
           );
         }
@@ -1809,7 +1829,7 @@ export default function Home() {
           </div>
 
           <p className="mt-4 text-sm text-slate-400">
-            Loading MemoFlow...
+            Loading FlexFlow...
           </p>
         </div>
       </main>
@@ -1840,16 +1860,16 @@ export default function Home() {
           <div className="mb-10">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-900 font-bold text-white">
-                M
+                <Image src="/flexflow.svg" alt="" width={40} height={40} unoptimized />
               </div>
 
               <div>
                 <h1 className="text-xl font-bold">
-                  MemoFlow
+                  FlexFlow
                 </h1>
 
                 <p className="text-xs text-slate-400">
-                  Plan your days.
+                  {language === "zh" ? "找到属于自己的节奏。" : language === "es" ? "Encuentra tu ritmo." : "Find your flow."}
                 </p>
               </div>
             </div>
@@ -2000,7 +2020,6 @@ export default function Home() {
                   toggleProject
                 }
                 deleteProject={deleteProject}
-                editProject={setEditingProject}
                 openProject={openProjectDetail}
                 onCreate={openCreate}
                 dark={isDark}
@@ -2490,7 +2509,7 @@ function TodayPage({
 
       <div className="grid gap-6 xl:grid-cols-[1.45fr_0.8fr]">
         <div className="space-y-6">
-          <LeetCodeCard
+          <div id="leetcode-today"><LeetCodeCard
             problems={leetcodeProblems}
             labels={t}
             language={language}
@@ -2502,7 +2521,7 @@ function TodayPage({
             onUpdate={onUpdateLeetCode}
             onDelete={onDeleteLeetCode}
             onToggle={onToggleLeetCode}
-          />
+          /></div>
 
           <RecurringTodayCard plans={recurringPlans} completions={recurringCompletions} language={language} today={currentDate} dark={dark} accentTone={accentTone} onToggle={onToggleRecurring} onDelay={onDelayRecurring} onOpen={onOpenRecurring} />
 
@@ -2769,7 +2788,6 @@ function ProjectsPage({
   tasks,
   toggleProject,
   deleteProject,
-  editProject,
   openProject,
   onCreate,
   dark,
@@ -2784,7 +2802,6 @@ function ProjectsPage({
   deleteProject: (
     id: string
   ) => void | Promise<void>;
-  editProject: (project: Project) => void;
   openProject: (project: Project) => void;
   onCreate: () => void;
   dark: boolean;
@@ -3609,10 +3626,13 @@ function ProjectImagePreview({
       className="block w-full overflow-hidden rounded-2xl bg-slate-100"
       title={fileName}
     >
-      <img
+      <Image
         src={url}
         alt={fileName}
-        className="max-h-[520px] w-full object-contain"
+        width={1}
+        height={1}
+        unoptimized
+        className="h-auto max-h-[520px] w-full object-contain"
         loading="lazy"
       />
     </button>
@@ -3993,6 +4013,7 @@ function SettingsPage({
         title={t.settings}
         subtitle={t.preferences}
       />
+      <div className="mb-6"><Card dark={dark}><Image src="/flexflow.svg" alt="FlexFlow" width={48} height={48} unoptimized />FlexFlow · Built by Flex · Part of the Flex ecosystem.</Card></div>
 
       <div className="space-y-6">
         <Card dark={dark}>
