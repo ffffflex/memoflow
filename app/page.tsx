@@ -1246,7 +1246,7 @@ export default function Home() {
       .subscribe((status, err) => {
         if (status === "CHANNEL_ERROR") {
           console.warn(
-            "MemoFlow realtime unavailable. Cloud saving still works.",
+            "FlexFlow realtime unavailable. Cloud saving still works.",
             err
           );
         }
@@ -1805,11 +1805,11 @@ export default function Home() {
       <main className="flex min-h-screen items-center justify-center bg-[#f6f7fb]">
         <div className="text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 font-bold text-white">
-            M
+            <img src="/flexflow.svg" alt="" width={48} height={48} />
           </div>
 
           <p className="mt-4 text-sm text-slate-400">
-            Loading MemoFlow...
+            Loading FlexFlow...
           </p>
         </div>
       </main>
@@ -1840,16 +1840,16 @@ export default function Home() {
           <div className="mb-10">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-900 font-bold text-white">
-                M
+                <img src="/flexflow.svg" alt="" width={40} height={40} />
               </div>
 
               <div>
                 <h1 className="text-xl font-bold">
-                  MemoFlow
+                  FlexFlow
                 </h1>
 
                 <p className="text-xs text-slate-400">
-                  Plan your days.
+                  {language === "zh" ? "找到属于自己的节奏。" : language === "es" ? "Encuentra tu ritmo." : "Find your flow."}
                 </p>
               </div>
             </div>

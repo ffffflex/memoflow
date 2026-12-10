@@ -3,31 +3,32 @@ import "./globals.css";
 import PWARegister from "@/components/PWARegister";
 
 export const metadata: Metadata = {
-  title: "MemoFlow",
+  title: "FlexFlow",
   description: "A simple cross-platform planner for tasks and projects.",
-  applicationName: "MemoFlow",
+  applicationName: "FlexFlow",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "MemoFlow",
+    title: "FlexFlow",
     statusBarStyle: "default",
   },
   icons: {
     icon: [
+      { url: "/flexflow.svg?v=flexflow-1", type: "image/svg+xml" },
       {
-        url: "/icon-192.png",
+        url: "/icon-192.png?v=flexflow-1",
         sizes: "192x192",
         type: "image/png",
       },
       {
-        url: "/icon-512.png",
+        url: "/icon-512.png?v=flexflow-1",
         sizes: "512x512",
         type: "image/png",
       },
     ],
     apple: [
       {
-        url: "/apple-touch-icon.png",
+        url: "/apple-touch-icon.png?v=flexflow-1",
         sizes: "180x180",
         type: "image/png",
       },

@@ -289,10 +289,10 @@ export default function RecurringPlansPage(props: Props) {
     language === "zh" ? "zh-CN" : language === "es" ? "es-ES" : "en-US";
   const subtitle =
     language === "zh"
-      ? "让 MemoFlow 自动安排重复发生的事情。"
+      ? "让 FlexFlow 自动安排重复发生的事情。"
       : language === "es"
-        ? "Deja que MemoFlow organice las cosas que se repiten."
-        : "Let MemoFlow schedule the things that repeat.";
+        ? "Deja que FlexFlow organice las cosas que se repiten."
+        : "Let FlexFlow schedule the things that repeat.";
   const actionTitle =
     language === "zh"
       ? "创建新的周期计划"
