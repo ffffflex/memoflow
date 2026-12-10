@@ -1,4 +1,4 @@
-const CACHE_NAME = "memoflow-v5";
+const CACHE_NAME = "memoflow-v6";
 
 const APP_SHELL = [
   "/",
@@ -9,6 +9,11 @@ const APP_SHELL = [
   "/icon-512-maskable.png",
   "/apple-touch-icon.png",
   "/favicon.ico",
+  "/flexflow.svg?v=flexflow-1",
+  "/icon-192.png?v=flexflow-1",
+  "/icon-512.png?v=flexflow-1",
+  "/icon-512-maskable.png?v=flexflow-1",
+  "/apple-touch-icon.png?v=flexflow-1",
 ];
 
 self.addEventListener("install", (event) => {
@@ -68,7 +73,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Only cache public build assets and the application shell.
-  if (!APP_SHELL.includes(url.pathname) && !url.pathname.startsWith("/_next/static/")) return;
+  if (!APP_SHELL.includes(url.pathname + url.search) && !url.pathname.startsWith("/_next/static/")) return;
 
   // 普通静态资源
   event.respondWith(

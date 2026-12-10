@@ -14,21 +14,21 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/flexflow.svg", type: "image/svg+xml" },
+      { url: "/flexflow.svg?v=flexflow-1", type: "image/svg+xml" },
       {
-        url: "/icon-192.png",
+        url: "/icon-192.png?v=flexflow-1",
         sizes: "192x192",
         type: "image/png",
       },
       {
-        url: "/icon-512.png",
+        url: "/icon-512.png?v=flexflow-1",
         sizes: "512x512",
         type: "image/png",
       },
     ],
     apple: [
       {
-        url: "/apple-touch-icon.png",
+        url: "/apple-touch-icon.png?v=flexflow-1",
         sizes: "180x180",
         type: "image/png",
       },
