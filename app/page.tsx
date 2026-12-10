@@ -5433,7 +5433,7 @@ function SmallCalendar({
       </div>
 
       <div className="grid grid-cols-7 gap-1">
-        {days.map((dayInfo, index) => {
+        {days.map((dayInfo) => {
           const isToday =
             dayInfo.dateString === currentDate;
 
