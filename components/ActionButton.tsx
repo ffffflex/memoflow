@@ -33,7 +33,7 @@ export default function ActionButton({
     <button
       type="button"
       onClick={onClick}
-      className={`group inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.98] active:opacity-90 ${fullOnMobile ? "w-full sm:w-auto" : ""} ${variantClass}`}
+      className={`group inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 flow-press rounded-lg border px-3 py-2 text-sm font-medium ${fullOnMobile ? "w-full sm:w-auto" : ""} ${variantClass}`}
     >
       {icon && (
         <span aria-hidden="true" className="text-base">

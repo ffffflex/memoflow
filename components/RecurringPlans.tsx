@@ -10,9 +10,7 @@ import {
   type RecurringPlanCompletion,
   type RecurrenceType,
 } from "@/lib/recurring-plans";
-import PrimaryActionCard, {
-  type AccentTone,
-} from "@/components/PrimaryActionCard";
+import type { AccentTone } from "@/components/PrimaryActionCard";
 import ActionButton from "@/components/ActionButton";
 
 type Lang = "zh" | "en" | "es";
@@ -205,7 +203,7 @@ export function RecurringTodayCard({
     );
   return (
     <section
-      className={`rounded-[28px] p-5 shadow-sm md:p-6 ${dark ? "bg-slate-900" : "bg-white"}`}
+      className={`flow-panel p-4 sm:p-5 ${dark ? "bg-slate-900" : "bg-white"}`}
     >
       <div className="flex items-center justify-between">
         <h3 className="text-xl font-semibold">
@@ -223,12 +221,12 @@ export function RecurringTodayCard({
           dark={dark}
         />
       </div>
-      <p className="mt-2 text-sm font-semibold text-slate-400">
+      {plans.length > 0 && <p className="mt-2 text-sm font-semibold text-slate-400">
         {plans.filter((p) => done.has(p.id)).length} / {plans.length}
-      </p>
+      </p>}
       <div className="mt-4 space-y-2">
         {plans.length === 0 && (
-          <p className="py-4 text-center text-sm text-slate-400">{c.empty}</p>
+          <p className="py-1 text-sm text-slate-400">{c.empty}</p>
         )}
         {plans.map((plan) => (
           <div
@@ -287,44 +285,22 @@ export default function RecurringPlansPage(props: Props) {
   const [history, setHistory] = useState<RecurringPlan | null>(null);
   const locale =
     language === "zh" ? "zh-CN" : language === "es" ? "es-ES" : "en-US";
-  const subtitle =
-    language === "zh"
-      ? "让 FlexFlow 自动安排重复发生的事情。"
-      : language === "es"
-        ? "Deja que FlexFlow organice las cosas que se repiten."
-        : "Let FlexFlow schedule the things that repeat.";
   const actionTitle =
     language === "zh"
       ? "创建新的周期计划"
       : language === "es"
         ? "Crear un nuevo plan recurrente"
         : "Create a recurring plan";
-  const actionDescription =
-    language === "zh"
-      ? "每天、每几天、每周或每月自动重复"
-      : language === "es"
-        ? "Repite cada día, varios días, semana o mes"
-        : "Repeat daily, every few days, weekly, or monthly";
   return (
     <>
-      <header className="mb-6">
-        <h2 className="text-3xl font-bold md:text-4xl">{c.title}</h2>
-        <p className="mt-2 text-sm text-slate-400">{subtitle}</p>
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-3xl font-semibold tracking-tight">{c.title}</h2>
+        <ActionButton label={actionTitle} onClick={() => setEditing(null)} variant="primary" chevron={false} />
       </header>
-      <div className="mb-8">
-        <PrimaryActionCard
-          icon="＋"
-          title={actionTitle}
-          description={actionDescription}
-          onClick={() => setEditing(null)}
-          tone={props.accentTone}
-          dark={dark}
-        />
-      </div>
       <div className="space-y-4">
         {plans.length === 0 && (
           <div
-            className={`rounded-[28px] p-10 text-center text-slate-400 ${dark ? "bg-slate-900" : "bg-white"}`}
+            className={`flow-panel p-6 text-center text-slate-400 ${dark ? "bg-slate-900" : "bg-white"}`}
           >
             <h3
               className={`font-semibold ${dark ? "text-slate-200" : "text-slate-700"}`}
@@ -346,7 +322,7 @@ export default function RecurringPlansPage(props: Props) {
           return (
             <article
               key={plan.id}
-              className={`rounded-[28px] p-5 shadow-sm md:p-6 ${dark ? "bg-slate-900" : "bg-white"}`}
+              className={`flow-panel p-4 sm:p-5 ${dark ? "bg-slate-900" : "bg-white"}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>

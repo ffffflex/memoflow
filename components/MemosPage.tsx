@@ -109,7 +109,7 @@ export default function MemosPage({
 
       {memos.length === 0 ? (
         <section
-          className={`rounded-[28px] p-10 text-center shadow-sm ${dark ? "bg-slate-900 text-slate-400" : "bg-white text-slate-400"}`}
+          className={`flow-panel p-6 text-center ${dark ? "bg-slate-900 text-slate-400" : "bg-white text-slate-400"}`}
         >
           <h3 className={`font-semibold ${dark ? "text-slate-200" : "text-slate-700"}`}>
             {labels.noMemos}
@@ -121,7 +121,7 @@ export default function MemosPage({
           {memos.map((memo) => (
             <article
               key={memo.id}
-              className={`flex min-h-60 flex-col rounded-[28px] p-5 shadow-sm md:p-6 ${dark ? "bg-slate-900" : "bg-white"}`}
+              className={`flex min-h-44 flex-col flow-panel p-4 sm:p-5 ${dark ? "bg-slate-900" : "bg-white"}`}
             >
               <h3 className="break-words text-lg font-bold">{memo.title}</h3>
               <p

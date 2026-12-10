@@ -99,45 +99,22 @@ export default function AuthPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f6f7fb] p-5 text-slate-900">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-slate-900 text-xl font-bold text-white shadow-lg">
-            <Image src="/flexflow.svg" alt="" width={56} height={56} unoptimized />
-          </div>
-
-          <h1 className="mt-5 text-3xl font-bold tracking-tight">
-            FlexFlow
-          </h1>
-
-          <p className="mt-2 text-sm text-slate-400">
-            找到属于自己的节奏。
-          </p>
+      <div className="w-full max-w-[400px]">
+        <div className="mb-5 flex items-center gap-2.5">
+          <Image src="/flexflow.svg" alt="" width={32} height={32} unoptimized />
+          <h1 className="text-lg font-semibold tracking-tight">FlexFlow</h1>
         </div>
-
-        <section className="rounded-[30px] bg-white p-6 shadow-sm md:p-8">
-          <div className="mb-7">
-            <h2 className="text-2xl font-bold">
-              {mode === "login"
-                ? "欢迎回来"
-                : "创建账户"}
-            </h2>
-
-            <p className="mt-2 text-sm leading-6 text-slate-400">
-              {mode === "login"
-                ? "登录后同步你的任务、项目和设置。"
-                : "创建 FlexFlow 账户，在不同设备间同步数据。"}
-            </p>
-          </div>
-
-          <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1">
+        <section className="flow-panel bg-white p-5 sm:p-7">
+          <div className="mb-6 grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
             <button
               type="button"
+              aria-pressed={mode === "login"}
               onClick={() => {
                 setMode("login");
                 setError("");
                 setMessage("");
               }}
-              className={`rounded-xl px-4 py-2.5 text-sm font-medium transition ${
+              className={`rounded-md px-4 py-2.5 text-sm font-medium transition ${
                 mode === "login"
                   ? "bg-white text-slate-900 shadow-sm"
                   : "text-slate-500"
@@ -148,12 +125,13 @@ export default function AuthPage() {
 
             <button
               type="button"
+              aria-pressed={mode === "register"}
               onClick={() => {
                 setMode("register");
                 setError("");
                 setMessage("");
               }}
-              className={`rounded-xl px-4 py-2.5 text-sm font-medium transition ${
+              className={`rounded-md px-4 py-2.5 text-sm font-medium transition ${
                 mode === "register"
                   ? "bg-white text-slate-900 shadow-sm"
                   : "text-slate-500"
@@ -182,7 +160,7 @@ export default function AuthPage() {
                   )
                 }
                 placeholder="name@example.com"
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white"
               />
             </label>
 
@@ -205,7 +183,7 @@ export default function AuthPage() {
                   )
                 }
                 placeholder="至少 6 位"
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white"
               />
             </label>
 
@@ -225,19 +203,19 @@ export default function AuthPage() {
                     )
                   }
                   placeholder="再次输入密码"
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white"
                 />
               </label>
             )}
 
             {error && (
-              <div className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">
+              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
                 {error}
               </div>
             )}
 
             {message && (
-              <div className="rounded-2xl bg-green-50 px-4 py-3 text-sm text-green-700">
+              <div className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
                 {message}
               </div>
             )}
@@ -245,7 +223,7 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-2xl bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-lg bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading
                 ? "请稍候..."

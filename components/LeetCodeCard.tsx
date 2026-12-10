@@ -6,9 +6,7 @@ import {
   resolvePlanDates,
   type ParsedLeetCodePlan,
 } from "@/lib/leetcode-plan-parser";
-import PrimaryActionCard, {
-  type AccentTone,
-} from "@/components/PrimaryActionCard";
+import type { AccentTone } from "@/components/PrimaryActionCard";
 import ActionButton from "@/components/ActionButton";
 
 export type LeetCodeProblem = {
@@ -371,10 +369,10 @@ export default function LeetCodeCard({
   return (
     <>
       <section
-        className={`rounded-[28px] p-5 shadow-sm md:p-6 ${dark ? "bg-slate-900" : "bg-white"}`}
+        className={`flow-panel p-4 sm:p-5 ${dark ? "bg-slate-900" : "bg-white"}`}
       >
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-xl font-semibold">{labels.todaysLeetCode}</h3>
+          <h3 className="text-base font-semibold">{labels.todaysLeetCode}</h3>
           <ActionButton
             label={labels.viewProgress}
             icon="◔"
@@ -384,17 +382,7 @@ export default function LeetCodeCard({
           />
         </div>
         {problems.length === 0 ? (
-          <div className="py-5 text-center">
-            <div
-              className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-2xl ${dark ? "bg-slate-800" : "bg-slate-100"}`}
-            >
-              ⌁
-            </div>
-            <h4 className="mt-4 font-bold">{copy.emptyTitle}</h4>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">
-              {copy.emptyDescription}
-            </p>
-          </div>
+          <p className="my-3 text-sm text-slate-500">{copy.emptyTitle}</p>
         ) : (
           <>
             <div className="mt-4 flex items-center justify-between text-sm font-semibold">
@@ -407,7 +395,7 @@ export default function LeetCodeCard({
               className={`mt-2 h-2.5 overflow-hidden rounded-full ${dark ? "bg-slate-700" : "bg-slate-100"}`}
             >
               <div
-                className="accent-fill h-full rounded-full transition-all"
+                className="accent-fill h-full rounded-full"
                 style={{ width: `${percentage}%` }}
               />
             </div>
@@ -428,23 +416,15 @@ export default function LeetCodeCard({
             </div>
           </>
         )}
-        <div className="mt-5">
-          <PrimaryActionCard
-            icon="↑"
-            title={problems.length ? copy.importAnother : copy.importPrimary}
-            description={
-              problems.length
-                ? copy.importMoreDescription
-                : copy.importDescription
-            }
+        <div className="mt-4 flex flex-wrap gap-2">
+          <ActionButton
+            label={problems.length ? copy.importAnother : copy.importPrimary}
             onClick={() => setShowImport(true)}
             tone={accentTone}
             dark={dark}
+            variant="primary"
+            chevron={false}
           />
-        </div>
-        <div
-          className={`mt-4 flex flex-col gap-2 sm:flex-row ${problems.length ? "" : "justify-center"}`}
-        >
           {problems.length > 0 && (
             <ActionButton
               label={copy.viewPlan}
