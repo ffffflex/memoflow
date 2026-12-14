@@ -1,5 +1,6 @@
 "use client";
 
+import { CloseIcon } from "@/components/Icons";
 import { FormEvent, useState } from "react";
 import PrimaryActionCard, {
   type AccentTone,
@@ -87,16 +88,16 @@ export default function MemosPage({
 
   return (
     <>
-      <header className="mb-6">
+      <header className="flow-canvas mb-6">
         <div>
-          <h2 className="text-3xl font-bold md:text-4xl">
+          <h2 className="text-3xl font-semibold">
             {labels.memos}
           </h2>
           <p className="mt-2 text-sm text-slate-400">{labels.memosDescription}</p>
         </div>
       </header>
 
-      <div className="mb-8">
+      <div className="flow-canvas mb-8">
         <PrimaryActionCard
           icon="＋"
           title={labels.newMemo}
@@ -163,13 +164,13 @@ export default function MemosPage({
 
       {editing && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+          className="fixed inset-0 z-50 flex items-end justify-center flow-scrim p-0 sm:items-center sm:p-5"
           onMouseDown={() => setEditing(null)}
         >
           <form
             onSubmit={submit}
             onMouseDown={(event) => event.stopPropagation()}
-            className={`max-h-[92dvh] w-full overflow-y-auto rounded-t-[30px] p-6 shadow-2xl sm:max-w-xl sm:rounded-[30px] ${dark ? "bg-slate-900 text-white" : "bg-white text-slate-900"}`}
+            className={`max-h-[92dvh] w-full overflow-y-auto flow-modal p-6 sm:p-8 sm:max-w-xl ${dark ? "bg-slate-900 text-white" : "bg-white text-slate-900"}`}
           >
             <div className="mb-6 flex items-center justify-between">
               <h3 className="text-2xl font-bold">
@@ -177,10 +178,11 @@ export default function MemosPage({
               </h3>
               <button
                 type="button"
+                aria-label={labels.cancel}
                 onClick={() => setEditing(null)}
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-lg text-slate-500"
               >
-                ×
+                <CloseIcon />
               </button>
             </div>
             <label className="block text-sm font-semibold">

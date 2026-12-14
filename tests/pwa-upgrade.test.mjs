@@ -7,7 +7,7 @@ test("PWA upgrade reloads icons and removes only its own old caches", async () =
   const listeners = new Map();
   const removed = [];
   const requested = [];
-  const names = ["memoflow-v2", "memoflow-v4", "memoflow-v5", "memoflow-v6", "another-app"];
+  const names = ["memoflow-v2", "memoflow-v4", "memoflow-v5", "memoflow-v6", "memoflow-v7", "another-app"];
   runInNewContext(readFileSync(new URL("../public/sw.js", import.meta.url), "utf8"), {
     Request: class { constructor(path, options) { requested.push({ path, ...options }); } },
     URL,
@@ -28,7 +28,7 @@ test("PWA upgrade reloads icons and removes only its own old caches", async () =
     listeners.get(name)({ waitUntil: promise => { result = promise; } });
     await result;
   }
-  assert.deepEqual(removed, ["memoflow-v2", "memoflow-v4", "memoflow-v5"]);
+  assert.deepEqual(removed, ["memoflow-v2", "memoflow-v4", "memoflow-v5", "memoflow-v6"]);
   for (const path of ["icon-192.png", "icon-512.png", "icon-512-maskable.png", "apple-touch-icon.png", "flexflow.svg"]) {
     assert.ok(requested.some(item => item.path === `/${path}?v=flexflow-1`), path);
   }

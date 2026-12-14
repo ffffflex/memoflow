@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Newsreader, Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
 import PWARegister from "@/components/PWARegister";
+
+const latin = Newsreader({ subsets: ["latin", "latin-ext"], axes: ["opsz"], variable: "--font-latin", display: "swap" });
+// Served in small unicode slices, so only the glyphs on screen are fetched.
+const han = Noto_Serif_SC({ weight: ["500"], preload: false, variable: "--font-han", display: "swap" });
 
 export const metadata: Metadata = {
   title: "FlexFlow",
@@ -40,7 +45,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0f172a",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e3e8e6" },
+    { media: "(prefers-color-scheme: dark)", color: "#161a29" },
+  ],
 };
 
 export default function RootLayout({
@@ -49,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" className={`${latin.variable} ${han.variable}`}>
       <body>
         <PWARegister />
         {children}

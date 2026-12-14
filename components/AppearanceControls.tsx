@@ -75,7 +75,7 @@ export default function AppearanceControls({ language, appearance, background, a
         <div className="flex flex-wrap gap-2">
           {modes.map((mode, index) => (
             <button key={mode} type="button" aria-pressed={appearance.mode === mode}
-              className={`flow-press min-h-11 border px-3 text-sm ${appearance.mode === mode ? "accent-soft" : "accent-hover"}`}
+              className={`flow-press min-h-11 border px-3 text-sm ${appearance.mode === mode ? "accent-soft" : "accent-hover border-slate-200"}`}
               onClick={() => onChange({ ...appearance, mode })}>
               {words[index + 1]}
             </button>

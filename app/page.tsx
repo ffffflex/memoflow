@@ -14,11 +14,13 @@ import type { User } from "@supabase/supabase-js";
 
 import AppearanceControls from "@/components/AppearanceControls";
 import useAppearance from "@/hooks/useAppearance";
-import { accentVariables, readableInk, readCloudTheme, type Appearance, type CloudTheme } from "@/lib/appearance";
+import { accentVariables, contrast, readableInk, readCloudTheme, type Appearance, type CloudTheme } from "@/lib/appearance";
 import AuthPage from "@/components/AuthPage";
 import LeetCodeCard, { type LeetCodeProblem, type NewLeetCodeProblem } from "@/components/LeetCodeCard";
 import MemosPage, { type Memo } from "@/components/MemosPage";
 import RecurringPlansPage, { RecurringTodayCard } from "@/components/RecurringPlans";
+import DayPainting from "@/components/DayPainting";
+import { CheckIcon, ChevronIcon, CloseIcon, EditIcon } from "@/components/Icons";
 import type { AccentTone } from "@/components/PrimaryActionCard";
 import ActionButton from "@/components/ActionButton";
 import { occursOnDate, type NewRecurringPlan, type RecurringPlan, type RecurringPlanAdjustment, type RecurringPlanCompletion } from "@/lib/recurring-plans";
@@ -100,12 +102,12 @@ type RealtimePayload = {
 };
 
 const accentPalettes: Record<Preset, Record<string, string>> = {
-  default: { "--accent": "#0f172a", "--accent-hover": "#1e293b", "--accent-soft": "rgba(15,23,42,.07)", "--accent-soft-hover": "rgba(15,23,42,.12)", "--accent-border": "rgba(15,23,42,.24)", "--accent-foreground": "#ffffff" },
-  white: { "--accent": "#334155", "--accent-hover": "#1e293b", "--accent-soft": "rgba(51,65,85,.07)", "--accent-soft-hover": "rgba(51,65,85,.13)", "--accent-border": "rgba(51,65,85,.25)", "--accent-foreground": "#ffffff" },
-  warm: { "--accent": "#c25f0a", "--accent-hover": "#9a4705", "--accent-soft": "rgba(194,95,10,.09)", "--accent-soft-hover": "rgba(194,95,10,.16)", "--accent-border": "rgba(194,95,10,.3)", "--accent-foreground": "#ffffff" },
-  blue: { "--accent": "#2563eb", "--accent-hover": "#1d4ed8", "--accent-soft": "rgba(37,99,235,.08)", "--accent-soft-hover": "rgba(37,99,235,.15)", "--accent-border": "rgba(37,99,235,.3)", "--accent-foreground": "#ffffff" },
-  purple: { "--accent": "#7c3aed", "--accent-hover": "#6d28d9", "--accent-soft": "rgba(124,58,237,.08)", "--accent-soft-hover": "rgba(124,58,237,.15)", "--accent-border": "rgba(124,58,237,.3)", "--accent-foreground": "#ffffff" },
-  dark: { "--accent": "#e2e8f0", "--accent-hover": "#f8fafc", "--accent-soft": "rgba(226,232,240,.1)", "--accent-soft-hover": "rgba(226,232,240,.16)", "--accent-border": "rgba(226,232,240,.3)", "--accent-foreground": "#0f172a" },
+  default: { "--accent": "#2a3579", "--accent-hover": "#1f2860", "--accent-soft": "rgba(42,53,121,0.08)", "--accent-soft-hover": "rgba(42,53,121,0.15)", "--accent-border": "rgba(42,53,121,0.32)", "--accent-foreground": "#ffffff" },
+  white: { "--accent": "#23283f", "--accent-hover": "#3a4060", "--accent-soft": "rgba(35,40,63,0.08)", "--accent-soft-hover": "rgba(35,40,63,0.15)", "--accent-border": "rgba(35,40,63,0.32)", "--accent-foreground": "#ffffff" },
+  warm: { "--accent": "#74480e", "--accent-hover": "#633d0b", "--accent-soft": "rgba(116,72,14,0.08)", "--accent-soft-hover": "rgba(116,72,14,0.15)", "--accent-border": "rgba(116,72,14,0.32)", "--accent-foreground": "#ffffff" },
+  blue: { "--accent": "#1b557f", "--accent-hover": "#134364", "--accent-soft": "rgba(27,85,127,0.08)", "--accent-soft-hover": "rgba(27,85,127,0.15)", "--accent-border": "rgba(27,85,127,0.32)", "--accent-foreground": "#ffffff" },
+  purple: { "--accent": "#68407c", "--accent-hover": "#523062", "--accent-soft": "rgba(104,64,124,0.08)", "--accent-soft-hover": "rgba(104,64,124,0.15)", "--accent-border": "rgba(104,64,124,0.32)", "--accent-foreground": "#ffffff" },
+  dark: { "--accent": "#b9c6ee", "--accent-hover": "#d3dcf7", "--accent-soft": "rgba(185,198,238,0.12)", "--accent-soft-hover": "rgba(185,198,238,0.18)", "--accent-border": "rgba(185,198,238,0.34)", "--accent-foreground": "#161a29" },
 };
 
 const translations = {
@@ -186,6 +188,7 @@ const translations = {
     editProject: "编辑项目",
     delete: "删除",
     cancel: "取消",
+    back: "返回",
     createTask: "创建任务",
     createProject: "创建项目",
 
@@ -336,6 +339,7 @@ const translations = {
     editProject: "Edit Project",
     delete: "Delete",
     cancel: "Cancel",
+    back: "Back",
     createTask: "Create Task",
     createProject: "Create Project",
 
@@ -487,6 +491,7 @@ const translations = {
     editProject: "Editar proyecto",
     delete: "Eliminar",
     cancel: "Cancelar",
+    back: "Volver",
     createTask: "Crear tarea",
     createProject: "Crear proyecto",
 
@@ -569,26 +574,11 @@ const categoryStyles: Record<
     text: string;
   }
 > = {
-  study: {
-    bg: "bg-blue-100",
-    text: "text-blue-700",
-  },
-  work: {
-    bg: "bg-orange-100",
-    text: "text-orange-700",
-  },
-  project: {
-    bg: "bg-purple-100",
-    text: "text-purple-700",
-  },
-  health: {
-    bg: "bg-green-100",
-    text: "text-green-700",
-  },
-  life: {
-    bg: "bg-yellow-100",
-    text: "text-yellow-700",
-  },
+  study: { bg: "flow-tag", text: "flow-study" },
+  work: { bg: "flow-tag", text: "flow-work" },
+  project: { bg: "flow-tag", text: "flow-project" },
+  health: { bg: "flow-tag", text: "flow-health" },
+  life: { bg: "flow-tag", text: "flow-life" },
 };
 
 export default function Home() {
@@ -1281,12 +1271,13 @@ export default function Home() {
   const isDark = appearance.mode === "system" ? systemDark : appearance.mode === "preset" ? theme === "dark" || (theme === "system" && systemDark) : appearance.mode === "dark";
   const effectiveTheme = isDark ? "dark" : theme === "dark" || theme === "system" ? "default" : theme;
   const backgrounds: Record<Preset, string> = {
-    default: "#f6f7fb", white: "#ffffff", warm: "#f8f2e8",
-    blue: "#edf4ff", purple: "#f3efff", dark: "#020617",
+    default: "#e3e8e6", white: "#f7f8f7", warm: "#ebe1cd",
+    blue: "#d8e2ea", purple: "#e3dce6", dark: "#161a29",
   };
   const accentTone = effectiveTheme === "warm" ? "amber" : effectiveTheme === "blue" ? "blue" : effectiveTheme === "purple" ? "violet" : "slate";
   const background = appearance.background || backgrounds[effectiveTheme];
   const palette = accentPalettes[effectiveTheme];
+  const activeAccent = appearance.accent || palette["--accent"];
 
   const todayTasks = useMemo(() => {
     return tasks.filter((task) => {
@@ -1812,7 +1803,7 @@ export default function Home() {
 
   if (authLoading) {
     return (
-      <main className="min-h-dvh bg-[#f6f7fb]" aria-busy="true">
+      <main className="min-h-dvh" aria-busy="true">
         <p role="status" className="fixed inset-x-0 top-8 text-center text-sm text-slate-600">Loading FlexFlow…</p>
       </main>
     );
@@ -1826,9 +1817,10 @@ export default function Home() {
     <main
       style={{
         ...palette,
-        ...(appearance.accent ? accentVariables(appearance.accent, isDark ? "#101927" : "#ffffff") : {}),
+        ...(appearance.accent ? accentVariables(appearance.accent, isDark ? "#1f2438" : "#f7f9f8") : {}),
         backgroundColor: background,
-        "--flow-canvas-ink": readableInk(background),
+        "--flow-canvas-accent": contrast(activeAccent, background) >= 4.5 ? activeAccent : contrast(background, "#1b2038") >= 7 ? "#1b2038" : readableInk(background),
+        "--flow-canvas-ink": contrast(background, "#1b2038") >= 7 ? "#1b2038" : readableInk(background),
       } as CSSProperties}
       data-appearance={isDark ? "dark" : "light"}
       className={`flow-workspace min-h-screen ${
@@ -1839,11 +1831,11 @@ export default function Home() {
     >
       <div className="flex min-h-screen w-full">
         <aside
-          className="flow-sidebar sticky top-0 hidden h-dvh w-56 shrink-0 flex-col overflow-hidden border-r px-3 py-5 lg:flex"
+          className="flow-sidebar flow-canvas sticky top-0 hidden h-dvh w-52 shrink-0 flex-col overflow-hidden py-8 pl-6 lg:flex"
         >
-          <div className="mb-7 flex items-center gap-2.5 px-2.5">
+          <div className="mb-10 flex items-center gap-2.5 px-3">
             <Image src="/flexflow.svg" alt="" width={29} height={29} unoptimized />
-            <h1 className="text-[17px] font-semibold tracking-tight">FlexFlow</h1>
+            <h1 className="flow-wordmark text-lg">FlexFlow</h1>
           </div>
 
           <nav aria-label="FlexFlow" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
@@ -1931,8 +1923,8 @@ export default function Home() {
           </div>
         </aside>
 
-        <section className="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-7 lg:px-10 lg:pt-9 lg:pb-10">
-          <div className="mx-auto max-w-6xl">
+        <section className="min-w-0 flex-1 px-4 pt-4 pb-28 sm:px-7 lg:px-12 lg:pt-9 lg:pb-16">
+          <div className="mx-auto max-w-[70rem]">
             {page === "today" && (
               <TodayPage
                 t={t}
@@ -2122,7 +2114,7 @@ export default function Home() {
         <button
           onClick={openCreate}
           aria-label={t.create}
-          className="accent-bg flow-press mx-auto flex h-11 w-11 items-center justify-center rounded-lg text-xl"
+          className="accent-bg flow-press mx-auto flex h-11 w-11 items-center justify-center text-xl"
         >
           +
         </button>
@@ -2190,11 +2182,11 @@ export default function Home() {
                     : "bg-slate-100"
                 }`}
               >
-                ×
+                <CloseIcon />
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div>
               <MobileMoreItem
                 label={t.allTasks}
                 onClick={() => {
@@ -2447,56 +2439,42 @@ function TodayPage({
 
   return (
     <>
-      <header className="mb-6 flex items-center justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-slate-400">
-            {formatFullDate(
-              currentDate,
-              language
-            )}
-          </p>
-
-          <h2 className="mt-1 text-3xl font-semibold tracking-tight">
-            {t.today}
-          </h2>
-
+      <header className="flow-day">
+        <div
+          role="progressbar"
+          aria-label={t.todayProgress}
+          aria-valuenow={percentage}
+          className="flow-day-canvas"
+        >
+          <DayPainting key={currentDate} seed={currentDate} progress={percentage / 100} />
         </div>
 
-        <button
-          onClick={onCreate}
-          className="accent-bg flow-press min-h-11 rounded-lg px-4 text-sm font-semibold"
-        >
-          + {t.create}
-        </button>
+        <div className="flow-day-caption">
+          <p aria-hidden="true" className="flow-day-number">
+            {Number(currentDate.slice(8))}
+          </p>
+
+          <div className="flow-day-title">
+            <h2>{t.today}</h2>
+            <p>{formatFullDate(currentDate, language)}</p>
+          </div>
+
+          <p className="flow-day-progress">
+            {t.todayProgress}
+            <span>{completed}/{tasks.length}</span>
+          </p>
+
+          <button
+            onClick={onCreate}
+            className="flow-day-create accent-bg flow-press min-h-11 px-5 text-sm font-semibold"
+          >
+            {t.create}
+          </button>
+        </div>
       </header>
 
-      <div className="flow-today-grid grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(240px,0.85fr)]">
-        <section className="flow-progress min-w-0 px-1 pb-2 xl:col-start-2 xl:row-start-1">
-            <p className="text-sm text-slate-400">
-              {t.todayProgress}
-            </p>
-
-            <div className="mt-1 flex items-end justify-between">
-              <p className="text-2xl font-semibold tabular-nums">
-                {percentage}%
-              </p>
-
-              <p className="text-sm text-slate-400">
-                {completed}/
-                {tasks.length}
-              </p>
-            </div>
-
-            <div role="progressbar" aria-label={t.todayProgress} aria-valuenow={percentage} className={`mt-3 h-1.5 overflow-hidden rounded-full ${dark ? "bg-slate-700" : "bg-slate-100"}`}>
-              <div
-                className="accent-fill h-full origin-left rounded-full"
-                style={{
-                  transform: `scaleX(${percentage / 100})`,
-                }}
-              />
-            </div>
-        </section>
-        <div className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-1 xl:row-span-2">
+      <div className="grid items-start gap-x-10 gap-y-6 xl:grid-cols-[minmax(0,1fr)_290px]">
+        <div className="min-w-0 space-y-6">
           <Card dark={dark}>
             <div className="mb-5 flex items-center justify-between">
               <div>
@@ -2575,7 +2553,7 @@ function TodayPage({
               <ActionButton label={t.viewProjects} onClick={onProjects} tone={accentTone} dark={dark} />
             </div>
 
-        <div className="min-w-0 space-y-4">
+            <div className="min-w-0 space-y-6">
               {projects
                 .filter(
                   (project) =>
@@ -2584,15 +2562,16 @@ function TodayPage({
                 .map((project) => (
                   <div
                     key={project.id}
-                    className="flex items-start gap-3"
+                    className="flex items-start gap-4"
                   >
+                    <div className="flow-thumb"><DayPainting seed={project.id} progress={project.progress / 100} /></div>
                     <div className="min-w-0 flex-1">
                       <div className="mb-2 flex flex-wrap items-center gap-2">
                         <button
                           onClick={() =>
                             openProject(project)
                           }
-                          className={`block text-left text-base font-bold hover:underline ${
+                          className={`flow-work-title block text-left text-lg hover:underline ${
                             dark
                               ? "text-white"
                               : "text-slate-900"
@@ -2615,7 +2594,7 @@ function TodayPage({
                         </span>
                       </div>
 
-                      <div className="mb-3 flex items-center justify-between gap-3">
+                      <div className="flex items-center justify-between gap-3">
                         <p className="text-xs text-slate-400">
                           {formatDateRange(
                             project.startDate,
@@ -2629,14 +2608,6 @@ function TodayPage({
                         </span>
                       </div>
 
-                      <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className="accent-fill h-full rounded-full"
-                          style={{
-                            width: `${project.progress}%`,
-                          }}
-                        />
-                      </div>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1">
@@ -2647,7 +2618,7 @@ function TodayPage({
                         className="accent-text accent-hover flex h-9 w-9 items-center justify-center rounded-xl transition"
                         title={t.edit}
                       >
-                        ✎
+                        <EditIcon />
                       </button>
 
                       <button
@@ -2659,7 +2630,7 @@ function TodayPage({
                         className="flex h-9 w-9 items-center justify-center rounded-xl text-lg text-slate-400 transition hover:bg-red-50 hover:text-red-500"
                         title={t.delete}
                       >
-                        ×
+                        <CloseIcon />
                       </button>
                     </div>
                   </div>
@@ -2667,8 +2638,8 @@ function TodayPage({
             </div>
           </Card>
         </div>
-        <div className="min-w-0 xl:col-start-2 xl:row-start-2">
-          <Card dark={dark}>
+        <div className="min-w-0">
+          <Card dark={dark} bare>
             <SmallCalendar
               key={currentDate}
               language={language}
@@ -2718,7 +2689,6 @@ function TasksPage({
     <>
       <PageHeader
         title={t.allTasks}
-        subtitle={t.everything}
         action={onCreate}
         actionText={t.create}
       />
@@ -2768,14 +2738,11 @@ function ProjectsPage({
     <>
       <PageHeader
         title={t.projects}
-        subtitle={
-          t.longTermPlans
-        }
         action={onCreate}
         actionText={t.create}
       />
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {projects.map(
           (project) => (
             <Card
@@ -2801,7 +2768,7 @@ function ProjectsPage({
                     onClick={() =>
                       openProject(project)
                     }
-                    className="mt-4 block text-left text-lg font-semibold hover:underline"
+                    className="flow-work-title mt-3 block text-left text-xl hover:underline"
                   >
                     {project.title}
                   </button>
@@ -2822,7 +2789,7 @@ function ProjectsPage({
                     title={t.completed}
                   >
                     {project.completed
-                      ? "✓"
+                      ? <CheckIcon />
                       : ""}
                   </button>
 
@@ -2835,9 +2802,16 @@ function ProjectsPage({
                     className="flex h-8 w-8 items-center justify-center rounded-xl text-lg text-slate-400 transition hover:bg-red-50 hover:text-red-500"
                     title={t.delete ?? "Delete"}
                   >
-                    ×
+                    <CloseIcon />
                   </button>
                 </div>
+              </div>
+
+              <div className="flow-work-canvas">
+                <DayPainting
+                  seed={project.id}
+                  progress={projectProgress(project, tasks) / 100}
+                />
               </div>
 
               <ProjectItem
@@ -3173,12 +3147,12 @@ function ProjectDetailPage({
 
   return (
     <>
-      <header className="mb-8">
+      <header className="flow-canvas mb-8">
         <button
           onClick={onBack}
-          className="mb-5 text-sm font-medium text-slate-400 hover:text-slate-600"
+          className="-ml-1 mb-5 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-slate-400 hover:text-slate-600"
         >
-          ← {t.backToProjects}
+          <ChevronIcon back /> {t.backToProjects}
         </button>
 
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
@@ -3226,20 +3200,20 @@ function ProjectDetailPage({
                   : "border-slate-200 hover:bg-white"
               }`}
             >
-              ✎ {t.edit}
+              {t.edit}
             </button>
 
             <button
               onClick={onDelete}
               className="rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-100"
             >
-              × {t.delete}
+              {t.delete}
             </button>
           </div>
         </div>
       </header>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_0.38fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.38fr)]">
         <div className="space-y-6">
           <Card dark={dark}>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -3346,8 +3320,8 @@ function ProjectDetailPage({
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-medium text-slate-400">
                           {item.itemType === "text"
-                            ? `📝 ${t.textNote}`
-                            : `📎 ${t.attachment}`}
+                            ? t.textNote
+                            : t.attachment}
                         </p>
 
                         {item.itemType === "text" ? (
@@ -3419,7 +3393,7 @@ function ProjectDetailPage({
                         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-lg text-slate-400 hover:bg-red-50 hover:text-red-500"
                         title={t.delete}
                       >
-                        ×
+                        <CloseIcon />
                       </button>
                     </div>
                   </div>
@@ -3447,13 +3421,8 @@ function ProjectDetailPage({
               </p>
             </div>
 
-            <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="accent-fill h-full rounded-full"
-                style={{
-                  width: `${calculatedProgress}%`,
-                }}
-              />
+            <div className="flow-work-canvas mb-0">
+              <DayPainting seed={project.id} progress={calculatedProgress / 100} />
             </div>
           </Card>
 
@@ -3481,7 +3450,7 @@ function ProjectDetailPage({
                       }`}
                     >
                       {task.completed
-                        ? "✓"
+                        ? <CheckIcon />
                         : ""}
                     </div>
 
@@ -3618,15 +3587,13 @@ function CalendarPage({
     <>
       <PageHeader
         title={t.calendar}
-        subtitle={t.schedule}
         action={onCreate}
         actionText={t.create}
       />
 
       <Card dark={dark}>
         <div
-          className="max-h-[calc(100vh-210px)] overflow-y-scroll overscroll-contain pr-2"
-          style={{ scrollbarGutter: "stable" }}
+          className="max-h-[calc(100dvh-210px)] overflow-y-auto overscroll-contain"
         >
           <DynamicCalendar
             key={currentDate}
@@ -3945,32 +3912,32 @@ function SettingsPage({
     {
       value: "default",
       label: t.defaultTheme,
-      preview: "bg-[#f6f7fb]",
+      preview: "bg-[#e3e8e6]",
     },
     {
       value: "white",
       label: t.whiteTheme,
-      preview: "bg-white",
+      preview: "bg-[#f7f8f7]",
     },
     {
       value: "warm",
       label: t.warmTheme,
-      preview: "bg-[#f8f2e8]",
+      preview: "bg-[#ebe1cd]",
     },
     {
       value: "blue",
       label: t.blueTheme,
-      preview: "bg-[#edf4ff]",
+      preview: "bg-[#d8e2ea]",
     },
     {
       value: "purple",
       label: t.purpleTheme,
-      preview: "bg-[#f3efff]",
+      preview: "bg-[#e3dce6]",
     },
     {
       value: "dark",
       label: t.darkTheme,
-      preview: "bg-slate-900",
+      preview: "bg-[#161a29]",
     },
   ];
 
@@ -4102,33 +4069,30 @@ function CreateModal({
   return (
     <div
       onMouseDown={onClose}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center flow-scrim p-0 sm:items-center sm:p-6"
     >
       <div
         onMouseDown={(event) =>
           event.stopPropagation()
         }
-        className="max-h-[88vh] w-full overflow-y-scroll overscroll-contain rounded-t-[32px] bg-white p-6 text-slate-900 shadow-2xl sm:max-w-lg sm:rounded-[32px]"
+        className="flow-modal max-h-[88vh] w-full overflow-y-auto overscroll-contain bg-white p-6 text-slate-900 sm:max-w-lg sm:p-8"
         style={{ scrollbarGutter: "stable" }}
       >
         {type === "choose" && (
           <>
             <div className="mb-6 flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">
-                  {t.create}
-                </p>
-
                 <h3 className="text-2xl font-bold">
                   {t.chooseCreateType}
                 </h3>
               </div>
 
               <button
+                aria-label={t.cancel}
                 onClick={onClose}
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-xl"
               >
-                ×
+                <CloseIcon />
               </button>
             </div>
 
@@ -4140,7 +4104,7 @@ function CreateModal({
                 className="w-full rounded-2xl border border-slate-200 p-5 text-left transition hover:border-slate-400"
               >
                 <p className="font-semibold">
-                  ✓ {t.newTask}
+                  {t.newTask}
                 </p>
 
                 <p className="mt-1 text-sm text-slate-400">
@@ -4157,7 +4121,7 @@ function CreateModal({
                 className="w-full rounded-2xl border border-slate-200 p-5 text-left transition hover:border-slate-400"
               >
                 <p className="font-semibold">
-                  ◇ {t.newProject}
+                  {t.newProject}
                 </p>
 
                 <p className="mt-1 text-sm text-slate-400">
@@ -4274,6 +4238,7 @@ function TaskForm({
     <form onSubmit={submit}>
       <ModalHeader
         title={t.newTask}
+        back={t.back}
         onBack={onBack}
       />
 
@@ -4488,6 +4453,7 @@ function ProjectForm({
     <form onSubmit={submit}>
       <ModalHeader
         title={t.newProject}
+        back={t.back}
         onBack={onBack}
       />
 
@@ -4652,14 +4618,14 @@ function EditTaskModal({
   return (
     <div
       onMouseDown={onClose}
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/30 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-[60] flex items-end justify-center flow-scrim p-0 sm:items-center sm:p-6"
     >
       <form
         onSubmit={submit}
         onMouseDown={(event) =>
           event.stopPropagation()
         }
-        className="max-h-[88vh] w-full overflow-y-scroll overscroll-contain rounded-t-[32px] bg-white p-6 text-slate-900 shadow-2xl sm:max-w-lg sm:rounded-[32px]"
+        className="flow-modal max-h-[88vh] w-full overflow-y-auto overscroll-contain bg-white p-6 text-slate-900 sm:max-w-lg sm:p-8"
         style={{ scrollbarGutter: "stable" }}
       >
         <div className="mb-6 flex items-center justify-between">
@@ -4669,10 +4635,11 @@ function EditTaskModal({
 
           <button
             type="button"
+            aria-label={t.cancel}
             onClick={onClose}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-xl"
           >
-            ×
+            <CloseIcon />
           </button>
         </div>
 
@@ -4900,14 +4867,14 @@ function EditProjectModal({
   return (
     <div
       onMouseDown={onClose}
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/30 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-[60] flex items-end justify-center flow-scrim p-0 sm:items-center sm:p-6"
     >
       <form
         onSubmit={submit}
         onMouseDown={(event) =>
           event.stopPropagation()
         }
-        className="max-h-[88vh] w-full overflow-y-scroll overscroll-contain rounded-t-[32px] bg-white p-6 text-slate-900 shadow-2xl sm:max-w-lg sm:rounded-[32px]"
+        className="flow-modal max-h-[88vh] w-full overflow-y-auto overscroll-contain bg-white p-6 text-slate-900 sm:max-w-lg sm:p-8"
         style={{ scrollbarGutter: "stable" }}
       >
         <div className="mb-6 flex items-center justify-between">
@@ -4917,10 +4884,11 @@ function EditProjectModal({
 
           <button
             type="button"
+            aria-label={t.cancel}
             onClick={onClose}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-xl"
           >
-            ×
+            <CloseIcon />
           </button>
         </div>
 
@@ -5009,7 +4977,7 @@ function EditProjectModal({
                   Number(event.target.value)
                 )
               }
-              className="accent-check w-full"
+              className="flow-range w-full"
             />
           </div>
         </div>
@@ -5144,10 +5112,11 @@ function CategoryPicker({
                     item.value
                   )
                 }
-                className={`rounded-full px-4 py-2 text-sm ${
+                aria-pressed={value === item.value}
+                className={`flow-choice rounded-full px-4 py-2 text-sm ${
                   value ===
                   item.value
-                    ? `${style.bg} ${style.text}`
+                    ? style.text
                     : "bg-slate-100 text-slate-500"
                 }`}
               >
@@ -5203,26 +5172,19 @@ function TaskItem({
         className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-2 py-1 text-left"
       >
         <div
-          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-xs ${
-            task.completed
-              ? "accent-bg accent-border"
-              : "border-slate-300"
-          }`}
+          className={`flow-check ${style.text}`}
+          data-done={task.completed || undefined}
         >
           {task.completed
-            ? "✓"
+            ? <CheckIcon />
             : ""}
         </div>
 
         <div className="min-w-0 flex-1">
           <p
-            className={`font-medium ${
-              task.completed
-                ? "text-slate-400 line-through"
-                : ""
-            }`}
+            className="font-medium"
           >
-            {task.title}
+            <span className="flow-strike" data-done={task.completed || undefined}>{task.title}</span>
           </p>
 
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -5261,7 +5223,7 @@ function TaskItem({
           aria-label={t.edit}
           title={t.edit}
         >
-          ✎
+          <EditIcon />
         </button>
 
         <button
@@ -5272,11 +5234,17 @@ function TaskItem({
           aria-label={t.delete}
           title={t.delete}
         >
-          ×
+          <CloseIcon />
         </button>
       </div>
     </div>
   );
+}
+
+function projectProgress(project: Project, tasks: Task[]) {
+  const own = tasks.filter((task) => task.projectId === project.id);
+  if (own.length === 0) return project.progress;
+  return Math.round((own.filter((task) => task.completed).length / own.length) * 100);
 }
 
 function ProjectItem({
@@ -5290,15 +5258,7 @@ function ProjectItem({
   tasks?: Task[];
   t?: (typeof translations)[Language];
 }) {
-  const completedTasks =
-    tasks.filter((task) => task.completed).length;
-
-  const automaticProgress =
-    tasks.length > 0
-      ? Math.round(
-          (completedTasks / tasks.length) * 100
-        )
-      : project.progress;
+  const automaticProgress = projectProgress(project, tasks);
 
   return (
     <div>
@@ -5314,15 +5274,6 @@ function ProjectItem({
         <span className="text-sm font-semibold text-slate-500">
           {automaticProgress}%
         </span>
-      </div>
-
-      <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-        <div
-          className="accent-fill h-full rounded-full"
-          style={{
-            width: `${automaticProgress}%`,
-          }}
-        />
       </div>
 
       {t && (
@@ -5349,7 +5300,7 @@ function ProjectItem({
                         : "border-slate-300"
                     }`}
                   >
-                    {task.completed ? "✓" : ""}
+                    {task.completed ? <CheckIcon /> : ""}
                   </span>
 
                   <span
@@ -5377,6 +5328,12 @@ function ProjectItem({
   );
 }
 
+const monthLabels: Record<Language, { previous: string; next: string }> = {
+  zh: { previous: "上个月", next: "下个月" },
+  en: { previous: "Previous month", next: "Next month" },
+  es: { previous: "Mes anterior", next: "Mes siguiente" },
+};
+
 function SmallCalendar({
   language,
   currentDate,
@@ -5386,8 +5343,7 @@ function SmallCalendar({
 }) {
   const [month, setMonth] = useState(() => startOfMonth(new Date(`${currentDate}T12:00:00`)));
   const days = createMonthCalendar(month);
-  const previous = language === "zh" ? "上个月" : language === "es" ? "Mes anterior" : "Previous month";
-  const next = language === "zh" ? "下个月" : language === "es" ? "Mes siguiente" : "Next month";
+  const { previous, next } = monthLabels[language];
 
   return (
     <>
@@ -5399,9 +5355,9 @@ function SmallCalendar({
               addMonths(current, -1)
             )
           }
-          className="accent-soft flex h-9 w-9 items-center justify-center rounded-xl text-xl transition"
+          className="accent-hover flex h-11 w-11 items-center justify-center rounded-full transition"
         >
-          ‹
+          <ChevronIcon back />
         </button>
 
         <p className="font-semibold">
@@ -5415,9 +5371,9 @@ function SmallCalendar({
               addMonths(current, 1)
             )
           }
-          className="accent-soft flex h-9 w-9 items-center justify-center rounded-xl text-xl transition"
+          className="accent-hover flex h-11 w-11 items-center justify-center rounded-full transition"
         >
-          ›
+          <ChevronIcon />
         </button>
       </div>
 
@@ -5441,7 +5397,7 @@ function SmallCalendar({
           if (dayInfo.currentMonth) {
             return (
               <span key={dayInfo.dateString} aria-label={label} aria-current={isToday ? "date" : undefined}
-                className={`flex min-h-9 items-center justify-center rounded-lg text-sm ${isToday ? "accent-bg font-semibold" : ""}`}>
+                className={`flex min-h-9 items-center justify-center rounded-lg text-sm ${isToday ? "flow-today-mark font-semibold" : ""}`}>
                 {dayInfo.day}
               </span>
             );
@@ -5479,14 +5435,15 @@ function DynamicCalendar({
     <>
       <div className="mb-7 flex items-center justify-between">
         <button
+          aria-label={monthLabels[language].previous}
           onClick={() =>
             setMonth((current) =>
               addMonths(current, -1)
             )
           }
-          className="accent-soft rounded-xl px-4 py-2 text-xl transition"
+          className="accent-hover flex h-11 w-11 items-center justify-center rounded-full transition"
         >
-          ‹
+          <ChevronIcon back />
         </button>
 
         <div className="text-center">
@@ -5509,14 +5466,15 @@ function DynamicCalendar({
         </div>
 
         <button
+          aria-label={monthLabels[language].next}
           onClick={() =>
             setMonth((current) =>
               addMonths(current, 1)
             )
           }
-          className="accent-soft rounded-xl px-4 py-2 text-xl transition"
+          className="accent-hover flex h-11 w-11 items-center justify-center rounded-full transition"
         >
-          ›
+          <ChevronIcon />
         </button>
       </div>
 
@@ -5567,7 +5525,7 @@ function DynamicCalendar({
           return (
             <div
               key={index}
-              className={`min-h-[110px] border-b border-r p-2 md:min-h-[140px] ${
+              className={`min-h-[4.75rem] border-b border-r p-1 sm:min-h-[110px] sm:p-2 md:min-h-[140px] ${
                 dark
                   ? "border-slate-800"
                   : "border-slate-100"
@@ -5582,7 +5540,7 @@ function DynamicCalendar({
               <div
                 className={`mb-2 flex h-8 w-8 items-center justify-center rounded-full text-sm ${
                   isToday
-                    ? "accent-bg font-semibold"
+                    ? "flow-today-mark font-semibold"
                     : dayInfo.currentMonth
                       ? ""
                       : "text-slate-300"
@@ -5601,10 +5559,10 @@ function DynamicCalendar({
                   return (
                     <div
                       key={`project-${project.id}`}
-                      className={`truncate rounded-md px-2 py-1 text-[10px] font-medium ${style.bg} ${style.text}`}
+                      className={`flow-event truncate font-medium ${style.text}`}
                       title={project.title}
                     >
-                      ◇ {project.title}
+                      {project.title}
                     </div>
                   );
                 })}
@@ -5618,7 +5576,7 @@ function DynamicCalendar({
                   return (
                     <div
                       key={`task-${task.id}`}
-                      className={`truncate rounded-md px-2 py-1 text-[10px] ${style.bg} ${style.text}`}
+                      className={`flow-event truncate ${style.text}`}
                       title={task.title}
                     >
                       {task.completed ? "✓ " : ""}
@@ -5651,9 +5609,9 @@ function SidebarItem({
     <button
       onClick={onClick}
       aria-current={active ? "page" : undefined}
-      className="flow-nav-item w-full rounded-lg px-3 text-left text-sm font-medium"
+      className="flow-nav-item w-full px-3 text-left text-sm"
     >
-      {label}
+      <span>{label}</span>
     </button>
   );
 }
@@ -5676,9 +5634,9 @@ function MobileButton({
       aria-expanded={expanded}
       aria-controls={expanded ? "mobile-more" : undefined}
       data-selected={active || undefined}
-      className="flow-nav-item min-w-0 rounded-md px-1 text-xs font-medium"
+      className="flow-nav-item min-w-0 px-1 text-xs"
     >
-      {label}
+      <span>{label}</span>
     </button>
   );
 }
@@ -5696,12 +5654,10 @@ function MobileMoreItem({
   return (
     <button
       onClick={onClick}
-      className={`flex w-full items-center justify-between rounded-2xl px-4 py-4 text-left text-sm font-medium transition ${
-        "accent-soft"
-      }`}
+      className="flow-more-item accent-hover flex min-h-13 w-full items-center justify-between px-1 text-left"
     >
       <span>{label}</span>
-      <span className="text-slate-400">›</span>
+      <span className="text-slate-400"><ChevronIcon /></span>
     </button>
   );
 }
@@ -5709,13 +5665,15 @@ function MobileMoreItem({
 function Card({
   children,
   dark,
+  bare = false,
 }: {
   children: React.ReactNode;
   dark: boolean;
+  bare?: boolean;
 }) {
   return (
     <section
-      className={`flow-panel p-4 sm:p-5 ${
+      className={bare ? "flow-canvas" : `flow-panel p-4 sm:p-6 ${
         dark
           ? "bg-slate-900"
           : "bg-white"
@@ -5738,17 +5696,17 @@ function PageHeader({
   actionText?: string;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <header className="flow-canvas mb-6 flex flex-wrap items-center justify-between gap-3">
       <div>
+        <h2 className="text-3xl font-semibold">
+          {title}
+        </h2>
+
         {subtitle && (
-          <p className="text-sm text-slate-400">
+          <p className="mt-1.5 text-sm text-slate-400">
             {subtitle}
           </p>
         )}
-
-        <h2 className="text-3xl font-semibold tracking-tight">
-          {title}
-        </h2>
       </div>
 
       {action && (
@@ -5756,7 +5714,7 @@ function PageHeader({
           onClick={action}
           className="accent-bg flow-press min-h-11 px-4 text-sm font-semibold"
         >
-          + {actionText}
+          {actionText}
         </button>
       )}
     </header>
@@ -5765,19 +5723,22 @@ function PageHeader({
 
 function ModalHeader({
   title,
+  back,
   onBack,
 }: {
   title: string;
+  back: string;
   onBack: () => void;
 }) {
   return (
     <div className="mb-6 flex items-center gap-3">
       <button
         type="button"
+        aria-label={back}
         onClick={onBack}
         className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100"
       >
-        ‹
+        <ChevronIcon back />
       </button>
 
       <h3 className="text-2xl font-bold">

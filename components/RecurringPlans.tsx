@@ -1,5 +1,6 @@
 "use client";
 
+import { CloseIcon } from "@/components/Icons";
 import { FormEvent, useState } from "react";
 import {
   getNextOccurrence,
@@ -203,10 +204,10 @@ export function RecurringTodayCard({
     );
   return (
     <section
-      className={`flow-panel p-4 sm:p-5 ${dark ? "bg-slate-900" : "bg-white"}`}
+      className={`flow-panel p-4 sm:p-6 ${dark ? "bg-slate-900" : "bg-white"}`}
     >
       <div className="flex items-center justify-between">
-        <h3 className="text-xl font-semibold">
+        <h3 className="text-base font-semibold">
           {language === "zh"
             ? "今日周期计划"
             : language === "es"
@@ -215,7 +216,6 @@ export function RecurringTodayCard({
         </h3>
         <ActionButton
           label={c.title}
-          icon="↻"
           onClick={onOpen}
           tone={accentTone}
           dark={dark}
@@ -322,7 +322,7 @@ export default function RecurringPlansPage(props: Props) {
           return (
             <article
               key={plan.id}
-              className={`flow-panel p-4 sm:p-5 ${dark ? "bg-slate-900" : "bg-white"}`}
+              className={`flow-panel p-4 sm:p-6 ${dark ? "bg-slate-900" : "bg-white"}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -404,7 +404,7 @@ export default function RecurringPlansPage(props: Props) {
         />
       )}
       {history && (
-        <Modal title={history.title} dark={dark} close={() => setHistory(null)}>
+        <Modal closeLabel={c.cancel} title={history.title} dark={dark} close={() => setHistory(null)}>
           <h4 className="mb-4 font-semibold">{c.history}</h4>
           {getPreviousOccurrences(history, today, 12, adjustments.filter((item) => item.planId === history.id)).length === 0 ? (
             <p className="text-sm text-slate-400">{c.noHistory}</p>
@@ -494,7 +494,7 @@ function Editor({
     if (ok) close();
   };
   return (
-    <Modal title={initial ? c.edit : c.create} dark={dark} close={close}>
+    <Modal closeLabel={c.cancel} title={initial ? c.edit : c.create} dark={dark} close={close}>
       <form onSubmit={(e) => void handle(e)} className="space-y-4">
         <Field label={c.name}>
           <input
@@ -659,11 +659,13 @@ function Editor({
   );
 }
 function Modal({
+  closeLabel,
   title,
   dark,
   close,
   children,
 }: {
+  closeLabel: string;
   title: string;
   dark: boolean;
   close: () => void;
@@ -671,20 +673,21 @@ function Modal({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-5"
+      className="fixed inset-0 z-50 flex items-end justify-center flow-scrim sm:items-center sm:p-5"
       onMouseDown={close}
     >
       <div
         onMouseDown={(e) => e.stopPropagation()}
-        className={`max-h-[94dvh] w-full overflow-y-auto rounded-t-[30px] p-6 shadow-2xl sm:max-w-lg sm:rounded-[30px] ${dark ? "bg-slate-900 text-white" : "bg-white text-slate-900"}`}
+        className={`max-h-[94dvh] w-full overflow-y-auto flow-modal p-6 sm:p-8 sm:max-w-lg ${dark ? "bg-slate-900 text-white" : "bg-white text-slate-900"}`}
       >
         <div className="mb-6 flex items-center justify-between">
           <h3 className="text-2xl font-bold">{title}</h3>
           <button
+            aria-label={closeLabel}
             onClick={close}
-            className={`h-9 w-9 rounded-full ${dark ? "bg-slate-800" : "bg-slate-100"}`}
+            className={`flex h-9 w-9 items-center justify-center rounded-full ${dark ? "bg-slate-800" : "bg-slate-100"}`}
           >
-            ×
+            <CloseIcon />
           </button>
         </div>
         {children}

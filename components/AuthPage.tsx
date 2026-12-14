@@ -1,5 +1,7 @@
 "use client";
 import Image from "next/image";
+import DayPainting from "@/components/DayPainting";
+import useCurrentLocalDate from "@/hooks/useCurrentLocalDate";
 
 import { FormEvent, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -7,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 type Mode = "login" | "register";
 
 export default function AuthPage() {
+  const currentDate = useCurrentLocalDate();
   const [mode, setMode] =
     useState<Mode>("login");
 
@@ -98,14 +101,17 @@ export default function AuthPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f6f7fb] p-5 text-slate-900">
-      <div className="w-full max-w-[400px]">
-        <div className="mb-5 flex items-center gap-2.5">
-          <Image src="/flexflow.svg" alt="" width={32} height={32} unoptimized />
-          <h1 className="text-lg font-semibold tracking-tight">FlexFlow</h1>
+    <main className="flow-auth text-slate-900">
+      <div className="flow-auth-canvas">
+        <DayPainting key={currentDate} seed={currentDate} />
+      </div>
+      <div className="flow-auth-form">
+        <div className="mb-10 flex items-center gap-2.5">
+          <Image src="/flexflow.svg" alt="" width={34} height={34} unoptimized />
+          <h1 className="flow-wordmark text-2xl">FlexFlow</h1>
         </div>
-        <section className="flow-panel bg-white p-5 sm:p-7">
-          <div className="mb-6 grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
+        <section className="">
+          <div className="mb-8 flex gap-6">
             <button
               type="button"
               aria-pressed={mode === "login"}
@@ -114,9 +120,9 @@ export default function AuthPage() {
                 setError("");
                 setMessage("");
               }}
-              className={`rounded-md px-4 py-2.5 text-sm font-medium transition ${
+              className={`flow-tab ${
                 mode === "login"
-                  ? "bg-white text-slate-900 shadow-sm"
+                  ? "text-slate-900"
                   : "text-slate-500"
               }`}
             >
@@ -131,9 +137,9 @@ export default function AuthPage() {
                 setError("");
                 setMessage("");
               }}
-              className={`rounded-md px-4 py-2.5 text-sm font-medium transition ${
+              className={`flow-tab ${
                 mode === "register"
-                  ? "bg-white text-slate-900 shadow-sm"
+                  ? "text-slate-900"
                   : "text-slate-500"
               }`}
             >
@@ -160,7 +166,7 @@ export default function AuthPage() {
                   )
                 }
                 placeholder="name@example.com"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white"
+                className="w-full flow-field"
               />
             </label>
 
@@ -183,7 +189,7 @@ export default function AuthPage() {
                   )
                 }
                 placeholder="至少 6 位"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white"
+                className="w-full flow-field"
               />
             </label>
 
@@ -203,19 +209,19 @@ export default function AuthPage() {
                     )
                   }
                   placeholder="再次输入密码"
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white"
+                  className="w-full flow-field"
                 />
               </label>
             )}
 
             {error && (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+              <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
                 {error}
               </div>
             )}
 
             {message && (
-              <div className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+              <div role="status" className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
                 {message}
               </div>
             )}
@@ -223,7 +229,7 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="accent-bg flow-press min-h-12 w-full px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading
                 ? "请稍候..."

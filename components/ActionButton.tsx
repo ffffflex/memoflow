@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronIcon } from "@/components/Icons";
 import type { AccentTone } from "@/components/PrimaryActionCard";
 
 export default function ActionButton({
@@ -28,12 +29,12 @@ export default function ActionButton({
       ? "accent-bg accent-border"
       : variant === "subtle"
         ? "accent-border accent-text accent-hover bg-transparent"
-        : "accent-soft";
+        : "accent-text accent-hover border-transparent";
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`group inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 flow-press rounded-lg border px-3 py-2 text-sm font-medium ${fullOnMobile ? "w-full sm:w-auto" : ""} ${variantClass}`}
+      className={`group inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 flow-press border px-3 py-2 text-sm font-medium ${fullOnMobile ? "w-full sm:w-auto" : ""} ${variantClass}`}
     >
       {icon && (
         <span aria-hidden="true" className="text-base">
@@ -44,9 +45,9 @@ export default function ActionButton({
       {chevron && (
         <span
           aria-hidden="true"
-          className="ml-auto text-lg leading-none transition-transform duration-200 group-hover:translate-x-0.5"
+          className="-mr-1 ml-auto transition-transform duration-200 group-hover:translate-x-0.5"
         >
-          ›
+          <ChevronIcon />
         </span>
       )}
     </button>

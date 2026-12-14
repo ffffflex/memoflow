@@ -1,5 +1,6 @@
 "use client";
 
+import { CloseIcon } from "@/components/Icons";
 import { useMemo, useState } from "react";
 import {
   parseLeetCodePlan,
@@ -369,13 +370,12 @@ export default function LeetCodeCard({
   return (
     <>
       <section
-        className={`flow-panel p-4 sm:p-5 ${dark ? "bg-slate-900" : "bg-white"}`}
+        className={`flow-panel p-4 sm:p-6 ${dark ? "bg-slate-900" : "bg-white"}`}
       >
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-base font-semibold">{labels.todaysLeetCode}</h3>
           <ActionButton
             label={labels.viewProgress}
-            icon="◔"
             onClick={() => setShowProgress(true)}
             tone={accentTone}
             dark={dark}
@@ -392,7 +392,7 @@ export default function LeetCodeCard({
               <span>{percentage}%</span>
             </div>
             <div
-              className={`mt-2 h-2.5 overflow-hidden rounded-full ${dark ? "bg-slate-700" : "bg-slate-100"}`}
+              className={`mt-2 h-1 overflow-hidden rounded-full ${dark ? "bg-slate-700" : "bg-slate-100"}`}
             >
               <div
                 className="accent-fill h-full rounded-full"
@@ -476,7 +476,7 @@ export default function LeetCodeCard({
       )}
 
       {showImport && (
-        <Modal
+        <Modal closeLabel={labels.cancel}
           dark={dark}
           title={drafts.length ? copy.preview : copy.importPlan}
           close={resetImport}
@@ -674,7 +674,7 @@ export default function LeetCodeCard({
       )}
 
       {showPlan && (
-        <Modal
+        <Modal closeLabel={labels.cancel}
           dark={dark}
           title={copy.plan}
           close={() => setShowPlan(false)}
@@ -752,7 +752,7 @@ export default function LeetCodeCard({
       )}
 
       {showProgress && (
-        <Modal
+        <Modal closeLabel={labels.cancel}
           dark={dark}
           title={labels.viewProgress}
           close={() => setShowProgress(false)}
@@ -852,7 +852,7 @@ function ProblemEditor({
     [topic, setTopic] = useState(initial?.topic ?? ""),
     [plannedDate, setPlannedDate] = useState(initial?.plannedDate ?? today);
   return (
-    <Modal dark={dark} title={title} close={close}>
+    <Modal closeLabel={labels.cancel} dark={dark} title={title} close={close}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -933,12 +933,14 @@ function ProblemEditor({
   );
 }
 function Modal({
+  closeLabel,
   dark,
   title,
   close,
   children,
   wide = false,
 }: {
+  closeLabel: string;
   dark: boolean;
   title: string;
   close: () => void;
@@ -947,20 +949,21 @@ function Modal({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+      className="fixed inset-0 z-50 flex items-end justify-center flow-scrim p-0 sm:items-center sm:p-5"
       onMouseDown={close}
     >
       <div
         onMouseDown={(e) => e.stopPropagation()}
-        className={`max-h-[94dvh] w-full overflow-y-auto rounded-t-[30px] p-6 shadow-2xl sm:rounded-[30px] ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} ${dark ? "bg-slate-900 text-white" : "bg-white text-slate-900"}`}
+        className={`max-h-[94dvh] w-full overflow-y-auto flow-modal p-6 sm:p-8 ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} ${dark ? "bg-slate-900 text-white" : "bg-white text-slate-900"}`}
       >
         <div className="mb-6 flex items-center justify-between">
           <h3 className="text-2xl font-bold">{title}</h3>
           <button
+            aria-label={closeLabel}
             onClick={close}
             className={`flex h-9 w-9 items-center justify-center rounded-full text-lg ${dark ? "bg-slate-800" : "bg-slate-100"}`}
           >
-            ×
+            <CloseIcon />
           </button>
         </div>
         {children}

@@ -1,5 +1,7 @@
 "use client";
 
+import { ChevronIcon } from "@/components/Icons";
+
 export type AccentTone = "slate" | "amber" | "blue" | "violet";
 
 export default function PrimaryActionCard({
@@ -22,9 +24,9 @@ export default function PrimaryActionCard({
     <button
       type="button"
       onClick={onClick}
-      className="accent-soft group flex min-h-20 w-full cursor-pointer items-center gap-4 rounded-[24px] border p-4 text-left transition duration-200 hover:-translate-y-px active:scale-[0.985] active:opacity-90 sm:p-5"
+      className="flow-press accent-hover group flex min-h-20 w-full cursor-pointer items-center gap-4 border border-dashed border-slate-300 p-4 text-left sm:p-5"
     >
-      <span className="accent-bg flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-bold shadow-sm">
+      <span className="accent-bg flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
@@ -39,7 +41,7 @@ export default function PrimaryActionCard({
         aria-hidden="true"
         className="accent-text shrink-0 text-2xl transition-transform duration-200 group-hover:translate-x-0.5"
       >
-        ›
+        <ChevronIcon />
       </span>
     </button>
   );
