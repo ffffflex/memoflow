@@ -229,11 +229,17 @@ body {
   content: "";
   clip-path: inset(0 100% 0 0);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.2C14 2.2 31 1.6 52 2.4c18 .7 33 .2 47-1.2-9 3.2-22 4.4-38 4.6 10 .5 20 .4 29 .1C70 9 42 9.4 24 8c-9-.6-17-.9-23-1.800z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  transition: clip-path 320ms var(--flow-ease);
+  transition: clip-path 320ms var(--flow-ease), opacity 320ms var(--flow-ease);
 }
 
 .flow-nav-item:hover {
   opacity: 1;
+}
+
+/* A pointer over a place you could go to shows a faint first pass of the brush. */
+.flow-nav-item:not([aria-current="page"], [data-selected="true"]):hover > span::after {
+  clip-path: inset(0 30% 0 0);
+  opacity: .32;
 }
 
 .flow-nav-item:is([aria-current="page"], [data-selected="true"]) {
@@ -614,5 +620,43 @@ input[type="checkbox"].accent-check:checked::after {
   .flow-press {
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
+  }
+}
+
+/* Pointers ---------------------------------------------------------------- */
+
+/* Tailwind 4 leaves buttons with the arrow cursor; everything you can press here shows the hand. */
+:is(button, [role="button"], [role="tab"], summary, select, label:has(> input[type="checkbox"]), input[type="checkbox"], input[type="radio"]):not(:disabled, [aria-disabled="true"]) {
+  cursor: pointer;
+}
+:is(button, [role="button"], select, input):disabled {
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Solid buttons rise a little off the page under the pointer. */
+  .accent-bg:not(:disabled) {
+    transition: background-color var(--flow-fast) var(--flow-ease), box-shadow var(--flow-fast) var(--flow-ease), transform var(--flow-fast) var(--flow-ease);
+  }
+  .accent-bg:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .accent-bg:not(:disabled):active {
+    transform: translateY(0) scale(.98);
+    box-shadow: none;
+  }
+
+  /* A task row under the pointer is tinted and its check fills faintly, so the click target is clear. */
+  .flow-task-row:hover {
+    background-color: var(--accent-soft);
+  }
+  .flow-task-row:hover .flow-check:not([data-done]) {
+    background-color: color-mix(in srgb, currentColor 16%, transparent);
+  }
+
+  /* Outlined and quiet buttons take the accent's tint and border. */
+  .accent-border:not(:disabled):hover {
+    border-color: var(--accent);
   }
 }
